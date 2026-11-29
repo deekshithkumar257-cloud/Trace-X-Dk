@@ -45,7 +45,7 @@ function sortEventsChronologically(events) {
 function getPriorityBadgeClass(severity) {
   const sev = (severity || '').toUpperCase();
   if (sev === 'CRITICAL') {
-    return 'bg-[#FDE8E8] text-[#C53030] border-[#F8B4B4]';
+    return 'bg-[#FCE8EC] text-[#B9162D] border-[#E51B36]';
   }
   if (sev === 'HIGH') {
     return 'bg-[#FEEBC8] text-[#DD6B20] border-[#FBD38D]';
@@ -53,7 +53,7 @@ function getPriorityBadgeClass(severity) {
   if (sev === 'MEDIUM') {
     return 'bg-[#FEFCBF] text-[#B7791F] border-[#FAF089]';
   }
-  return 'bg-[#EAF3FB] text-[#1677C8] border-[#BFDBFE]';
+  return 'bg-[#F4F6F8] text-[#17191D] border-[#C7CDD3]';
 }
 
 function getEventResultBadge(action, status) {
@@ -61,7 +61,7 @@ function getEventResultBadge(action, status) {
   if (act.includes('fail') || act.includes('deny') || act.includes('block') || act.includes('error')) {
     return {
       label: action || status || 'failed',
-      className: 'bg-[#FDE8E8] text-[#C53030] border border-[#F8B4B4]'
+      className: 'bg-[#FCE8EC] text-[#B9162D] border border-[#E51B36]'
     };
   }
   if (act.includes('success') || act.includes('allow') || act.includes('accept')) {
@@ -72,7 +72,7 @@ function getEventResultBadge(action, status) {
   }
   return {
     label: action || status || 'observed',
-    className: 'bg-[#F0F3F6] text-[#475569] border border-[#DDE3EA]'
+    className: 'bg-[#F4F6F8] text-[#555E69] border border-[#C7CDD3]'
   };
 }
 
@@ -181,6 +181,7 @@ export default function AlertsList({
   events,
   investigatingAlert: controlledInvestigatingAlert,
   onInvestigateAlert,
+  onOpenIncident,
   onSelectAlert, 
   onInspectEvidence,
   onNavigateTraceback, 
@@ -355,18 +356,18 @@ export default function AlertsList({
     return (
       <div className="space-y-5 animate-fadeIn">
         {/* Top Navigation & Return Bar */}
-        <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
+        <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-card">
           <button
             onClick={handleExitInvestigation}
-            className="flex items-center gap-2 text-xs font-semibold text-[#1677C8] hover:text-[#1366AC] transition group"
+            className="flex items-center gap-2 text-xs font-semibold text-[#17191D] hover:text-[#E51B36] transition group"
           >
             <ArrowLeft className="w-4 h-4 transition-transform group-hover:-translate-x-1" />
             <span>← Back to All Correlated Alerts</span>
           </button>
 
           <div className="flex items-center gap-2 shrink-0">
-            <span className="text-xs text-[#657180] font-mono">Incident ID:</span>
-            <span className="font-mono text-xs font-bold text-[#252B33] bg-[#F0F3F6] px-2 py-0.5 rounded border border-[#DDE3EA]">
+            <span className="text-xs text-[#555E69] font-mono">Incident ID:</span>
+            <span className="font-mono text-xs font-bold text-[#17191D] bg-[#F4F6F8] px-2 py-0.5 rounded border border-[#C7CDD3]">
               {alert.id}
             </span>
 
@@ -374,32 +375,32 @@ export default function AlertsList({
             {onSelectAlert && (
               <button
                 onClick={() => onSelectAlert(alert)}
-                className="ml-2 px-2.5 py-1 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+                className="ml-2 px-2.5 py-1 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
                 title="Open Alert Detail Modal"
               >
-                <Eye className="w-3.5 h-3.5 text-[#1677C8]" />
+                <Eye className="w-3.5 h-3.5 text-[#17191D]" />
                 <span className="hidden md:inline">Details</span>
               </button>
             )}
             <button
               onClick={() => onNavigateTraceback?.(alert)}
-              className="px-2.5 py-1 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+              className="px-2.5 py-1 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
               title="View Relationship Traceback Graph"
             >
-              <Network className="w-3.5 h-3.5 text-[#1677C8]" />
+              <Network className="w-3.5 h-3.5 text-[#17191D]" />
               <span className="hidden md:inline">Graph</span>
             </button>
             <button
               onClick={() => onCreateCase?.(alert)}
-              className="px-2.5 py-1 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+              className="px-2.5 py-1 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
               title="Create Investigation Case"
             >
-              <FolderPlus className="w-3.5 h-3.5 text-[#1677C8]" />
+              <FolderPlus className="w-3.5 h-3.5 text-[#17191D]" />
               <span className="hidden md:inline">Case</span>
             </button>
             <button
               onClick={() => onDownloadPdf?.(alert.id)}
-              className="px-2.5 py-1 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+              className="px-2.5 py-1 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
               title="Download Incident Report"
             >
               <FileDown className="w-3.5 h-3.5 text-[#16A34A]" />
@@ -409,8 +410,8 @@ export default function AlertsList({
         </div>
 
         {/* ── 5. SIMPLE INVESTIGATION SUMMARY ───────────────────────────────── */}
-        <div className="bg-white border border-[#DDE3EA] rounded-xl p-5 shadow-card space-y-4">
-          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-[#DDE3EA]">
+        <div className="bg-white border border-[#C7CDD3] rounded-xl p-5 shadow-card space-y-4">
+          <div className="flex flex-col lg:flex-row lg:items-start justify-between gap-4 pb-4 border-b border-[#C7CDD3]">
             <div>
               <div className="flex flex-wrap items-center gap-2 mb-1.5">
                 <span className={`text-[10px] font-mono px-2 py-0.5 rounded font-bold uppercase border ${getPriorityBadgeClass(alert.severity)}`}>
@@ -419,80 +420,80 @@ export default function AlertsList({
                 <span className="text-xs font-semibold px-2 py-0.5 rounded bg-[#FEFCBF] text-[#B7791F] border border-[#FAF089]">
                   Possible incident
                 </span>
-                <span className="text-xs text-[#657180] font-mono">
+                <span className="text-xs text-[#555E69] font-mono">
                   Rule: {alert.rule_id || 'Correlated Multi-Event'}
                 </span>
               </div>
-              <h1 className="text-lg font-bold text-[#252B33]">
+              <h1 className="text-lg font-bold text-[#17191D]">
                 {alert.title}
               </h1>
-              <p className="text-xs text-[#475569] mt-1 leading-relaxed max-w-4xl">
+              <p className="text-xs text-[#555E69] mt-1 leading-relaxed max-w-4xl">
                 {alert.what_happened}
               </p>
             </div>
 
             {/* Risk Score Pill */}
-            <div className="flex items-center gap-3 shrink-0 bg-[#F8FAFC] border border-[#DDE3EA] rounded-xl p-3">
+            <div className="flex items-center gap-3 shrink-0 bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl p-3">
               <div className="text-right">
-                <span className="text-[10px] uppercase font-semibold text-[#657180] block">Risk Score</span>
-                <span className="text-xl font-mono font-bold text-[#252B33]">
-                  {alert.risk_score ?? 'N/A'}<span className="text-xs text-[#94A3B8] font-normal"> / 100</span>
+                <span className="text-[10px] uppercase font-semibold text-[#555E69] block">Risk Score</span>
+                <span className="text-xl font-mono font-bold text-[#17191D]">
+                  {alert.risk_score ?? 'N/A'}<span className="text-xs text-[#555E69] font-normal"> / 100</span>
                 </span>
               </div>
-              <Activity className="w-7 h-7 text-[#1677C8]" />
+              <Activity className="w-7 h-7 text-[#17191D]" />
             </div>
           </div>
 
           {/* Investigation Summary Attributes Grid */}
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 pt-1">
-            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-2.5">
-              <span className="text-[10px] font-semibold uppercase text-[#657180] block">Affected Account</span>
-              <span className="text-xs font-mono font-bold text-[#1677C8] truncate block mt-0.5" title={alert.primary_user || 'Not specified'}>
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-2.5">
+              <span className="text-[10px] font-semibold uppercase text-[#555E69] block">Affected Account</span>
+              <span className="text-xs font-mono font-bold text-[#17191D] truncate block mt-0.5" title={alert.primary_user || 'Not specified'}>
                 {alert.primary_user || 'Not specified'}
               </span>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-2.5">
-              <span className="text-[10px] font-semibold uppercase text-[#657180] block">Source IP</span>
-              <span className="text-xs font-mono font-bold text-[#252B33] truncate block mt-0.5" title={alert.primary_ip || 'Not recorded'}>
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-2.5">
+              <span className="text-[10px] font-semibold uppercase text-[#555E69] block">Source IP</span>
+              <span className="text-xs font-mono font-bold text-[#17191D] truncate block mt-0.5" title={alert.primary_ip || 'Not recorded'}>
                 {alert.primary_ip || 'Not recorded'}
               </span>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-2.5">
-              <span className="text-[10px] font-semibold uppercase text-[#657180] block">Related Events</span>
-              <span className="text-xs font-mono font-bold text-[#252B33] block mt-0.5">
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-2.5">
+              <span className="text-[10px] font-semibold uppercase text-[#555E69] block">Related Events</span>
+              <span className="text-xs font-mono font-bold text-[#17191D] block mt-0.5">
                 {supportingEvents.length} events
               </span>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-2.5">
-              <span className="text-[10px] font-semibold uppercase text-[#657180] block">Suspicious Events</span>
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-2.5">
+              <span className="text-[10px] font-semibold uppercase text-[#555E69] block">Suspicious Events</span>
               <span className="text-xs font-mono font-bold text-[#DD6B20] block mt-0.5">
                 {suspiciousEventCount} flagged
               </span>
             </div>
 
-            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-2.5 col-span-2 sm:col-span-1 lg:col-span-2">
-              <span className="text-[10px] font-semibold uppercase text-[#657180] block">Observed Time Window</span>
-              <span className="text-xs font-mono text-[#475569] block mt-0.5 truncate" title={`${formatTimestamp(alert.first_seen)} - ${formatTimestamp(alert.last_seen)}`}>
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-2.5 col-span-2 sm:col-span-1 lg:col-span-2">
+              <span className="text-[10px] font-semibold uppercase text-[#555E69] block">Observed Time Window</span>
+              <span className="text-xs font-mono text-[#555E69] block mt-0.5 truncate" title={`${formatTimestamp(alert.first_seen)} - ${formatTimestamp(alert.last_seen)}`}>
                 {formatTimestamp(alert.first_seen).substring(11, 19)} → {formatTimestamp(alert.last_seen).substring(11, 19)}
               </span>
             </div>
           </div>
 
           {/* Explicit Evidence Quality Distinctions */}
-          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F0F3F6] text-[11px]">
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#EAF3FB] text-[#1677C8] border border-[#BFDBFE] font-medium">
-              <Check className="w-3 h-3 text-[#1677C8]" />
+          <div className="flex flex-wrap items-center gap-2 pt-2 border-t border-[#F4F6F8] text-[11px]">
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3] font-medium">
+              <Check className="w-3 h-3 text-[#17191D]" />
               <strong>OBSERVED:</strong> {supportingEvents.length} records verified in log telemetry
             </span>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-amber-50 text-[#B7791F] border border-[#FBD38D] font-medium">
               <Activity className="w-3 h-3 text-[#B7791F]" />
               <strong>INFERRED:</strong> Multi-event correlation rule hypothesis
             </span>
-            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F8FAFC] text-[#657180] border border-[#DDE3EA] font-medium">
-              <HelpCircle className="w-3 h-3 text-[#94A3B8]" />
+            <span className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#F4F6F8] text-[#555E69] border border-[#C7CDD3] font-medium">
+              <HelpCircle className="w-3 h-3 text-[#555E69]" />
               <strong>UNKNOWN:</strong> External operator identity & end intent not captured
             </span>
           </div>
@@ -503,18 +504,18 @@ export default function AlertsList({
 
           {/* LEFT: Chronological Flowchart (7 cols) */}
           <div className="lg:col-span-7 space-y-4">
-            <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 shadow-card">
-              <div className="flex items-center justify-between pb-3 border-b border-[#DDE3EA]">
+            <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 shadow-card">
+              <div className="flex items-center justify-between pb-3 border-b border-[#C7CDD3]">
                 <div>
-                  <h2 className="text-sm font-bold text-[#252B33] flex items-center gap-2">
-                    <Activity className="w-4 h-4 text-[#1677C8]" />
+                  <h2 className="text-sm font-bold text-[#17191D] flex items-center gap-2">
+                    <Activity className="w-4 h-4 text-[#17191D]" />
                     <span>Chronological Incident Flowchart</span>
                   </h2>
-                  <p className="text-[11px] text-[#657180] mt-0.5">
+                  <p className="text-[11px] text-[#555E69] mt-0.5">
                     Arranged in chronological order from raw records. Click any node to inspect evidence.
                   </p>
                 </div>
-                <span className="text-[11px] font-mono font-medium text-[#657180] bg-[#F0F3F6] px-2 py-0.5 rounded">
+                <span className="text-[11px] font-mono font-medium text-[#555E69] bg-[#F4F6F8] px-2 py-0.5 rounded">
                   {allDisplayEvents.length} Sequence Nodes
                 </span>
               </div>
@@ -522,7 +523,7 @@ export default function AlertsList({
               {/* Flowchart Sequence */}
               <div className="pt-4 space-y-3">
                 {allDisplayEvents.length === 0 ? (
-                  <div className="p-8 text-center text-xs text-[#657180] bg-[#F8FAFC] rounded-lg border border-dashed border-[#DDE3EA]">
+                  <div className="p-8 text-center text-xs text-[#555E69] bg-[#F4F6F8] rounded-lg border border-dashed border-[#C7CDD3]">
                     No event records currently associated with this correlation group.
                   </div>
                 ) : (
@@ -542,8 +543,8 @@ export default function AlertsList({
                           onClick={() => setSelectedEventId(ev.id)}
                           className={`relative rounded-xl p-4 transition-all cursor-pointer border ${
                             isSelected 
-                              ? 'bg-blue-50/40 border-[#1677C8] shadow-md ring-2 ring-[#1677C8]/20' 
-                              : 'bg-white border-[#DDE3EA] hover:border-[#1677C8]/60 hover:shadow-sm'
+                              ? 'bg-blue-50/40 border-[#17191D] shadow-md ring-2 ring-[#E51B36]/20' 
+                              : 'bg-white border-[#C7CDD3] hover:border-[#17191D]/60 hover:shadow-sm'
                           }`}
                         >
                           <div className="flex items-start justify-between gap-3">
@@ -551,17 +552,17 @@ export default function AlertsList({
                             <div className="flex items-start gap-3">
                               <span className={`w-7 h-7 rounded-lg flex items-center justify-center font-mono text-xs font-bold shrink-0 ${
                                 isSelected
-                                  ? 'bg-[#1677C8] text-white shadow-sm'
+                                  ? 'bg-[#E51B36] text-white shadow-sm'
                                   : isSuspicious
-                                  ? 'bg-[#FDE8E8] text-[#C53030] border border-[#F8B4B4]'
-                                  : 'bg-[#F0F3F6] text-[#475569] border border-[#DDE3EA]'
+                                  ? 'bg-[#FCE8EC] text-[#B9162D] border border-[#E51B36]'
+                                  : 'bg-[#F4F6F8] text-[#555E69] border border-[#C7CDD3]'
                               }`}>
                                 {idx + 1}
                               </span>
 
                               <div className="space-y-1">
                                 <div className="flex flex-wrap items-center gap-2">
-                                  <h3 className={`text-xs font-bold ${isSelected ? 'text-[#1677C8]' : 'text-[#252B33]'}`}>
+                                  <h3 className={`text-xs font-bold ${isSelected ? 'text-[#17191D]' : 'text-[#17191D]'}`}>
                                     {(ev.event_type || ev.category || 'Security Event').replace(/_/g, ' ').toUpperCase()}
                                   </h3>
                                   <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold uppercase ${resBadge.className}`}>
@@ -569,9 +570,9 @@ export default function AlertsList({
                                   </span>
                                   {ev.severity_score != null && (
                                     <span className={`text-[10px] font-mono px-1.5 py-0.5 rounded font-semibold ${
-                                      ev.severity_score >= 7.0 ? 'bg-[#FDE8E8] text-[#C53030]' :
+                                      ev.severity_score >= 7.0 ? 'bg-[#FCE8EC] text-[#B9162D]' :
                                       ev.severity_score >= 4.5 ? 'bg-[#FEEBC8] text-[#DD6B20]' :
-                                      'bg-[#EAF3FB] text-[#1677C8]'
+                                      'bg-[#F4F6F8] text-[#17191D]'
                                     }`}>
                                       {ev.severity_score.toFixed(1)} / 10
                                     </span>
@@ -579,22 +580,22 @@ export default function AlertsList({
                                 </div>
 
                                 {/* Node Metadata Details */}
-                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-[#657180] font-mono pt-1">
+                                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-4 gap-y-1 text-[11px] text-[#555E69] font-mono pt-1">
                                   <div className="flex items-center gap-1">
-                                    <Clock className="w-3 h-3 text-[#94A3B8] shrink-0" />
+                                    <Clock className="w-3 h-3 text-[#555E69] shrink-0" />
                                     <span>{formatTimestamp(ev.timestamp)}</span>
                                   </div>
                                   <div className="flex items-center gap-1">
-                                    <User className="w-3 h-3 text-[#94A3B8] shrink-0" />
-                                    <span>User: <strong className="text-[#252B33]">{ev.user || 'Not recorded'}</strong></span>
+                                    <User className="w-3 h-3 text-[#555E69] shrink-0" />
+                                    <span>User: <strong className="text-[#17191D]">{ev.user || 'Not recorded'}</strong></span>
                                   </div>
                                   <div className="flex items-center gap-1">
-                                    <Network className="w-3 h-3 text-[#94A3B8] shrink-0" />
-                                    <span>Source IP: <strong className="text-[#252B33]">{ev.source_ip || 'Not recorded'}</strong></span>
+                                    <Network className="w-3 h-3 text-[#555E69] shrink-0" />
+                                    <span>Source IP: <strong className="text-[#17191D]">{ev.source_ip || 'Not recorded'}</strong></span>
                                   </div>
                                   <div className="flex items-center gap-1">
-                                    <Database className="w-3 h-3 text-[#94A3B8] shrink-0" />
-                                    <span>Host: <strong className="text-[#252B33]">{ev.host || ev.dest_host || 'Not recorded'}</strong></span>
+                                    <Database className="w-3 h-3 text-[#555E69] shrink-0" />
+                                    <span>Host: <strong className="text-[#17191D]">{ev.host || ev.dest_host || 'Not recorded'}</strong></span>
                                   </div>
                                 </div>
                               </div>
@@ -604,8 +605,8 @@ export default function AlertsList({
                             <div className="shrink-0 pt-0.5">
                               <span className={`text-[11px] font-medium px-2 py-1 rounded transition ${
                                 isSelected 
-                                  ? 'bg-[#1677C8] text-white' 
-                                  : 'text-[#657180] bg-[#F0F3F6] hover:bg-[#E2E8F0]'
+                                  ? 'bg-[#E51B36] text-white' 
+                                  : 'text-[#555E69] bg-[#F4F6F8] hover:bg-[#C7CDD3]'
                               }`}>
                                 {isSelected ? 'Selected' : 'View'}
                               </span>
@@ -616,22 +617,22 @@ export default function AlertsList({
                         {/* Chronological Connector Arrow */}
                         {nextEv && (
                           <div className="flex flex-col items-center py-0.5">
-                            <div className="w-px h-2.5 bg-[#CBD5E1]" />
-                            <div className="bg-[#F8FAFC] border border-[#DDE3EA] rounded-full px-3 py-1 flex items-center gap-1.5 text-[10px] text-[#657180] font-mono shadow-subtle">
-                              <ArrowRight className="w-3 h-3 text-[#1677C8] rotate-90" />
+                            <div className="w-px h-2.5 bg-[#C7CDD3]" />
+                            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-full px-3 py-1 flex items-center gap-1.5 text-[10px] text-[#555E69] font-mono shadow-subtle">
+                              <ArrowRight className="w-3 h-3 text-[#17191D] rotate-90" />
                               <span>occurred next in available records</span>
                               {timeDelta != null && (
-                                <span className="text-[#1677C8] font-bold">
+                                <span className="text-[#17191D] font-bold">
                                   (+{timeDelta}s)
                                 </span>
                               )}
                               {(sameUser || sameIp) && (
-                                <span className="text-[#475569] border-l border-[#CBD5E1] pl-1.5 ml-1">
+                                <span className="text-[#555E69] border-l border-[#C7CDD3] pl-1.5 ml-1">
                                   {sameUser && sameIp ? 'Same User & IP' : sameUser ? 'Same User' : 'Same IP'}
                                 </span>
                               )}
                             </div>
-                            <div className="w-px h-2.5 bg-[#CBD5E1]" />
+                            <div className="w-px h-2.5 bg-[#C7CDD3]" />
                           </div>
                         )}
                       </React.Fragment>
@@ -641,7 +642,7 @@ export default function AlertsList({
 
                 {/* Graceful unverified / missing timestamp events section */}
                 {unverifiedEvents.length > 0 && (
-                  <div className="mt-6 pt-4 border-t border-[#DDE3EA]">
+                  <div className="mt-6 pt-4 border-t border-[#C7CDD3]">
                     <div className="p-3 bg-amber-50 border border-amber-200 rounded-lg text-xs text-amber-900 mb-3">
                       <span className="font-bold block">Notice: Events with Missing or Unverified Timestamps</span>
                       The following {unverifiedEvents.length} event(s) have missing or invalid timestamp formats. 
@@ -652,10 +653,10 @@ export default function AlertsList({
                         key={ev.id}
                         onClick={() => setSelectedEventId(ev.id)}
                         className={`rounded-lg p-3 border mb-2 cursor-pointer transition ${
-                          selectedEvent?.id === ev.id ? 'bg-blue-50 border-[#1677C8]' : 'bg-white border-[#DDE3EA]'
+                          selectedEvent?.id === ev.id ? 'bg-blue-50 border-[#17191D]' : 'bg-white border-[#C7CDD3]'
                         }`}
                       >
-                        <span className="text-xs font-bold text-[#252B33]">
+                        <span className="text-xs font-bold text-[#17191D]">
                           [Unsequenced] {ev.event_type || ev.category} (ID: {ev.id})
                         </span>
                       </div>
@@ -664,19 +665,19 @@ export default function AlertsList({
                 )}
 
                 {/* ── EXPLICIT MISSING EVIDENCE CALLOUTS (Prompt Requirement 2) ── */}
-                <div className="mt-6 pt-4 border-t border-[#DDE3EA] space-y-2.5">
-                  <span className="text-[10px] font-semibold uppercase text-[#657180] tracking-wider block">
+                <div className="mt-6 pt-4 border-t border-[#C7CDD3] space-y-2.5">
+                  <span className="text-[10px] font-semibold uppercase text-[#555E69] tracking-wider block">
                     Telemetry Boundary & Evidence Verification
                   </span>
 
                   {!hasSuccessfulLogin && (
-                    <div className="p-3 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-xs text-[#657180] flex items-start gap-2.5">
-                      <HelpCircle className="w-4 h-4 text-[#94A3B8] shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-lg border border-dashed border-[#C7CDD3] bg-[#F4F6F8] text-xs text-[#555E69] flex items-start gap-2.5">
+                      <HelpCircle className="w-4 h-4 text-[#555E69] shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-semibold text-[#252B33] block">
+                        <span className="font-semibold text-[#17191D] block">
                           No successful login event was found in the available records
                         </span>
-                        <p className="text-[11px] text-[#657180] mt-0.5 leading-relaxed">
+                        <p className="text-[11px] text-[#555E69] mt-0.5 leading-relaxed">
                           All recorded authentication attempts for this user within this incident sequence failed. 
                           No event establishing successful credential access was found in the ingested telemetry.
                         </p>
@@ -685,13 +686,13 @@ export default function AlertsList({
                   )}
 
                   {!hasResourceAccess && (
-                    <div className="p-3 rounded-lg border border-dashed border-[#CBD5E1] bg-[#F8FAFC] text-xs text-[#657180] flex items-start gap-2.5">
-                      <HelpCircle className="w-4 h-4 text-[#94A3B8] shrink-0 mt-0.5" />
+                    <div className="p-3 rounded-lg border border-dashed border-[#C7CDD3] bg-[#F4F6F8] text-xs text-[#555E69] flex items-start gap-2.5">
+                      <HelpCircle className="w-4 h-4 text-[#555E69] shrink-0 mt-0.5" />
                       <div>
-                        <span className="font-semibold text-[#252B33] block">
+                        <span className="font-semibold text-[#17191D] block">
                           No subsequent resource-access event was found in the available logs
                         </span>
-                        <p className="text-[11px] text-[#657180] mt-0.5 leading-relaxed">
+                        <p className="text-[11px] text-[#555E69] mt-0.5 leading-relaxed">
                           No post-authentication file access, administrative privilege changes, or database query events 
                           were observed in the current log stream for this entity.
                         </p>
@@ -706,17 +707,17 @@ export default function AlertsList({
           {/* RIGHT: Interactive Selected Node Details (5 cols) */}
           <div className="lg:col-span-5 space-y-4">
             {selectedEvent ? (
-              <div className="bg-white border border-[#DDE3EA] rounded-xl p-5 shadow-card space-y-4 sticky top-4">
+              <div className="bg-white border border-[#C7CDD3] rounded-xl p-5 shadow-card space-y-4 sticky top-4">
                 {/* Node Details Header */}
-                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#DDE3EA]">
+                <div className="flex items-start justify-between gap-3 pb-3 border-b border-[#C7CDD3]">
                   <div>
-                    <span className="text-[10px] font-mono text-[#1677C8] font-bold uppercase tracking-wider block">
+                    <span className="text-[10px] font-mono text-[#17191D] font-bold uppercase tracking-wider block">
                       Sequence Node Details · {selectedIndex >= 0 ? `Step ${selectedIndex + 1} of ${chronologicalEvents.length}` : 'Unsequenced'}
                     </span>
-                    <h3 className="text-base font-bold text-[#252B33] mt-0.5">
+                    <h3 className="text-base font-bold text-[#17191D] mt-0.5">
                       {(selectedEvent.event_type || selectedEvent.category || 'Event Record').replace(/_/g, ' ')}
                     </h3>
-                    <span className="font-mono text-xs text-[#657180] block mt-0.5">
+                    <span className="font-mono text-xs text-[#555E69] block mt-0.5">
                       Event ID: {selectedEvent.id}
                     </span>
                   </div>
@@ -729,30 +730,30 @@ export default function AlertsList({
                 </div>
 
                 {/* ── A. WHAT HAPPENED? ──────────────────────────────────────── */}
-                <div className="space-y-1 bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-3">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#1677C8] flex items-center gap-1.5">
+                <div className="space-y-1 bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-3">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#17191D] flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5" />
                     <span>A. What happened?</span>
                   </span>
-                  <p className="text-xs text-[#252B33] leading-relaxed">
+                  <p className="text-xs text-[#17191D] leading-relaxed">
                     {buildWhatHappened(selectedEvent)}
                   </p>
                 </div>
 
                 {/* ── B. WHY IS IT IMPORTANT? ────────────────────────────────── */}
-                <div className="space-y-1 bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg p-3">
+                <div className="space-y-1 bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg p-3">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#DD6B20] flex items-center gap-1.5">
                     <AlertTriangle className="w-3.5 h-3.5" />
                     <span>B. Why is it important?</span>
                   </span>
-                  <p className="text-xs text-[#475569] leading-relaxed">
+                  <p className="text-xs text-[#555E69] leading-relaxed">
                     {buildWhyImportant(selectedEvent, alert)}
                   </p>
                 </div>
 
                 {/* ── C. WHAT HAPPENED BEFORE AND AFTER? ─────────────────────── */}
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#657180] block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#555E69] block">
                     C. What happened before and after?
                   </span>
 
@@ -761,21 +762,21 @@ export default function AlertsList({
                     {prevEvent ? (
                       <button
                         onClick={() => setSelectedEventId(prevEvent.id)}
-                        className="text-left p-2.5 rounded-lg border border-[#DDE3EA] hover:border-[#1677C8] bg-white transition group"
+                        className="text-left p-2.5 rounded-lg border border-[#C7CDD3] hover:border-[#17191D] bg-white transition group"
                       >
-                        <span className="text-[10px] text-[#1677C8] font-bold block flex items-center gap-1">
+                        <span className="text-[10px] text-[#17191D] font-bold block flex items-center gap-1">
                           <ArrowLeft className="w-3 h-3 transition-transform group-hover:-translate-x-0.5" />
                           <span>Preceding Event (#{selectedIndex})</span>
                         </span>
-                        <span className="text-xs font-semibold text-[#252B33] block truncate mt-0.5">
+                        <span className="text-xs font-semibold text-[#17191D] block truncate mt-0.5">
                           {prevEvent.event_type || prevEvent.category}
                         </span>
-                        <span className="text-[10px] font-mono text-[#657180] block">
+                        <span className="text-[10px] font-mono text-[#555E69] block">
                           {prevEvent.timestamp ? prevEvent.timestamp.substring(11, 19) : '—'}
                         </span>
                       </button>
                     ) : (
-                      <div className="p-2.5 rounded-lg border border-dashed border-[#DDE3EA] bg-[#F8FAFC] text-[11px] text-[#94A3B8] italic">
+                      <div className="p-2.5 rounded-lg border border-dashed border-[#C7CDD3] bg-[#F4F6F8] text-[11px] text-[#555E69] italic">
                         First event in this incident sequence.
                       </div>
                     )}
@@ -784,21 +785,21 @@ export default function AlertsList({
                     {nextEvent ? (
                       <button
                         onClick={() => setSelectedEventId(nextEvent.id)}
-                        className="text-left p-2.5 rounded-lg border border-[#DDE3EA] hover:border-[#1677C8] bg-white transition group"
+                        className="text-left p-2.5 rounded-lg border border-[#C7CDD3] hover:border-[#17191D] bg-white transition group"
                       >
-                        <span className="text-[10px] text-[#1677C8] font-bold block flex items-center justify-between">
+                        <span className="text-[10px] text-[#17191D] font-bold block flex items-center justify-between">
                           <span>Following Event (#{selectedIndex + 2})</span>
                           <ArrowRight className="w-3 h-3 transition-transform group-hover:translate-x-0.5" />
                         </span>
-                        <span className="text-xs font-semibold text-[#252B33] block truncate mt-0.5">
+                        <span className="text-xs font-semibold text-[#17191D] block truncate mt-0.5">
                           {nextEvent.event_type || nextEvent.category}
                         </span>
-                        <span className="text-[10px] font-mono text-[#657180] block">
+                        <span className="text-[10px] font-mono text-[#555E69] block">
                           {nextEvent.timestamp ? nextEvent.timestamp.substring(11, 19) : '—'}
                         </span>
                       </button>
                     ) : (
-                      <div className="p-2.5 rounded-lg border border-dashed border-[#DDE3EA] bg-[#F8FAFC] text-[11px] text-[#94A3B8] italic">
+                      <div className="p-2.5 rounded-lg border border-dashed border-[#C7CDD3] bg-[#F4F6F8] text-[11px] text-[#555E69] italic">
                         Final event recorded in this sequence.
                       </div>
                     )}
@@ -807,45 +808,45 @@ export default function AlertsList({
 
                 {/* ── D. EVIDENCE (Structured Fields) ───────────────────────── */}
                 <div className="space-y-2">
-                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#657180] block">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#555E69] block">
                     D. Specific Log Evidence
                   </span>
 
-                  <div className="border border-[#DDE3EA] rounded-lg overflow-hidden text-xs">
-                    <div className="divide-y divide-[#F0F3F6]">
-                      <div className="flex items-center justify-between p-2 bg-[#F8FAFC]">
-                        <span className="text-[#657180] font-mono text-[11px]">Timestamp:</span>
-                        <span className="font-mono text-[#252B33] font-medium">{formatTimestamp(selectedEvent.timestamp)}</span>
+                  <div className="border border-[#C7CDD3] rounded-lg overflow-hidden text-xs">
+                    <div className="divide-y divide-[#F4F6F8]">
+                      <div className="flex items-center justify-between p-2 bg-[#F4F6F8]">
+                        <span className="text-[#555E69] font-mono text-[11px]">Timestamp:</span>
+                        <span className="font-mono text-[#17191D] font-medium">{formatTimestamp(selectedEvent.timestamp)}</span>
                       </div>
                       <div className="flex items-center justify-between p-2">
-                        <span className="text-[#657180] font-mono text-[11px]">Username:</span>
-                        <span className="font-mono text-[#1677C8] font-bold">{selectedEvent.user || 'Not recorded'}</span>
+                        <span className="text-[#555E69] font-mono text-[11px]">Username:</span>
+                        <span className="font-mono text-[#17191D] font-bold">{selectedEvent.user || 'Not recorded'}</span>
                       </div>
-                      <div className="flex items-center justify-between p-2 bg-[#F8FAFC]">
-                        <span className="text-[#657180] font-mono text-[11px]">Source IP:</span>
-                        <span className="font-mono text-[#252B33] font-semibold">{selectedEvent.source_ip || 'Not recorded'}</span>
+                      <div className="flex items-center justify-between p-2 bg-[#F4F6F8]">
+                        <span className="text-[#555E69] font-mono text-[11px]">Source IP:</span>
+                        <span className="font-mono text-[#17191D] font-semibold">{selectedEvent.source_ip || 'Not recorded'}</span>
                       </div>
                       <div className="flex items-center justify-between p-2">
-                        <span className="text-[#657180] font-mono text-[11px]">Event Type:</span>
-                        <span className="font-mono text-[#252B33]">{selectedEvent.event_type || 'N/A'}</span>
+                        <span className="text-[#555E69] font-mono text-[11px]">Event Type:</span>
+                        <span className="font-mono text-[#17191D]">{selectedEvent.event_type || 'N/A'}</span>
                       </div>
-                      <div className="flex items-center justify-between p-2 bg-[#F8FAFC]">
-                        <span className="text-[#657180] font-mono text-[11px]">Result / Action:</span>
+                      <div className="flex items-center justify-between p-2 bg-[#F4F6F8]">
+                        <span className="text-[#555E69] font-mono text-[11px]">Result / Action:</span>
                         <span className={`font-mono font-bold px-1.5 py-0.5 rounded text-[11px] ${
                           (selectedEvent.action || '').toLowerCase().includes('fail')
-                            ? 'bg-[#FDE8E8] text-[#C53030]'
+                            ? 'bg-[#FCE8EC] text-[#B9162D]'
                             : 'bg-emerald-50 text-[#16A34A]'
                         }`}>
                           {selectedEvent.action || selectedEvent.status || 'Observed'}
                         </span>
                       </div>
                       <div className="flex items-center justify-between p-2">
-                        <span className="text-[#657180] font-mono text-[11px]">Target Host:</span>
-                        <span className="font-mono text-[#252B33]">{selectedEvent.host || selectedEvent.dest_host || 'Not recorded'}</span>
+                        <span className="text-[#555E69] font-mono text-[11px]">Target Host:</span>
+                        <span className="font-mono text-[#17191D]">{selectedEvent.host || selectedEvent.dest_host || 'Not recorded'}</span>
                       </div>
-                      <div className="flex items-center justify-between p-2 bg-[#F8FAFC]">
-                        <span className="text-[#657180] font-mono text-[11px]">Detection Rule:</span>
-                        <span className="font-mono text-[#1677C8] text-[11px] truncate max-w-[200px]" title={alert.rule_id || 'Correlated Multi-Event'}>
+                      <div className="flex items-center justify-between p-2 bg-[#F4F6F8]">
+                        <span className="text-[#555E69] font-mono text-[11px]">Detection Rule:</span>
+                        <span className="font-mono text-[#17191D] text-[11px] truncate max-w-[200px]" title={alert.rule_id || 'Correlated Multi-Event'}>
                           {alert.rule_id || 'Correlated Multi-Event'}
                         </span>
                       </div>
@@ -867,21 +868,21 @@ export default function AlertsList({
                 </div>
 
                 {/* ── 4. CLEAR "INVESTIGATE EVIDENCE →" ACTION BUTTON ───────── */}
-                <div className="pt-2 border-t border-[#DDE3EA]">
+                <div className="pt-2 border-t border-[#C7CDD3]">
                   <button
                     onClick={() => onInspectEvidence?.(selectedEvent, alert)}
-                    className="w-full py-2.5 px-4 rounded-lg bg-[#1677C8] hover:bg-[#1366AC] text-white font-semibold text-xs transition flex items-center justify-center gap-2 shadow-sm group"
+                    className="w-full py-2.5 px-4 rounded-lg bg-[#E51B36] hover:bg-[#B9162D] text-white font-semibold text-xs transition flex items-center justify-center gap-2 shadow-sm group"
                   >
                     <span>Investigate Evidence</span>
                     <ArrowRight className="w-4 h-4 transition-transform group-hover:translate-x-1" />
                   </button>
-                  <span className="text-[10px] text-[#657180] text-center block mt-1.5">
+                  <span className="text-[10px] text-[#555E69] text-center block mt-1.5">
                     Opens Evidence Inspector for event {selectedEvent.id} with verified raw telemetry.
                   </span>
                 </div>
               </div>
             ) : (
-              <div className="bg-white border border-[#DDE3EA] rounded-xl p-8 text-center text-xs text-[#657180] shadow-card">
+              <div className="bg-white border border-[#C7CDD3] rounded-xl p-8 text-center text-xs text-[#555E69] shadow-card">
                 Select an event from the flowchart to view interactive explanation and evidence.
               </div>
             )}
@@ -897,13 +898,13 @@ export default function AlertsList({
   return (
     <div className="space-y-4">
       {/* Controls Header */}
-      <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-card">
+      <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 flex flex-col md:flex-row md:items-center justify-between gap-4 shadow-card">
         <div>
-          <h2 className="text-base font-bold text-[#252B33] flex items-center gap-2">
-            <ShieldAlert className="w-4 h-4 text-[#C53030]" />
+          <h2 className="text-base font-bold text-[#17191D] flex items-center gap-2">
+            <ShieldAlert className="w-4 h-4 text-[#B9162D]" />
             <span>Correlated Security Incidents</span>
           </h2>
-          <p className="text-xs text-[#657180] mt-0.5">
+          <p className="text-xs text-[#555E69] mt-0.5">
             Multi-event correlated alerts with chronological incident flowcharts and evidence tracing.
           </p>
         </div>
@@ -913,7 +914,7 @@ export default function AlertsList({
           <select
             value={filterSeverity}
             onChange={(e) => setFilterSeverity(e.target.value)}
-            className="bg-white border border-[#DDE3EA] rounded-md px-2.5 py-1.5 text-xs text-[#252B33] focus:outline-none focus:border-[#1677C8] shadow-subtle"
+            className="bg-white border border-[#C7CDD3] rounded-md px-2.5 py-1.5 text-xs text-[#17191D] focus:outline-none focus:border-[#17191D] shadow-subtle"
           >
             <option value="ALL">All Severities</option>
             <option value="CRITICAL">Critical</option>
@@ -924,13 +925,13 @@ export default function AlertsList({
 
           {/* Search */}
           <div className="relative">
-            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#94A3B8]" />
+            <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#555E69]" />
             <input
               type="text"
               placeholder="Search alerts..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="bg-white border border-[#DDE3EA] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#252B33] placeholder-[#94A3B8] focus:outline-none focus:border-[#1677C8] w-48 shadow-subtle"
+              className="bg-white border border-[#C7CDD3] rounded-md pl-8 pr-3 py-1.5 text-xs text-[#17191D] placeholder-[#555E69] focus:outline-none focus:border-[#17191D] w-48 shadow-subtle"
             />
           </div>
         </div>
@@ -939,7 +940,7 @@ export default function AlertsList({
       {/* Correlated Alerts Cards Grid */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {filteredAlerts.length === 0 ? (
-          <div className="col-span-full p-12 text-center text-[#657180] bg-white border border-[#DDE3EA] rounded-xl text-xs shadow-card">
+          <div className="col-span-full p-12 text-center text-[#555E69] bg-white border border-[#C7CDD3] rounded-xl text-xs shadow-card">
             No correlated incidents found matching current filters.
           </div>
         ) : (
@@ -951,7 +952,7 @@ export default function AlertsList({
             return (
               <div 
                 key={alert.id}
-                className="bg-white border border-[#DDE3EA] hover:border-[#1677C8]/60 rounded-xl p-4 transition-all shadow-subtle hover:shadow-card flex flex-col justify-between"
+                className="bg-white border border-[#C7CDD3] hover:border-[#17191D]/60 rounded-xl p-4 transition-all shadow-subtle hover:shadow-card flex flex-col justify-between"
               >
                 <div>
                   {/* Top Priority Header */}
@@ -963,40 +964,40 @@ export default function AlertsList({
                       <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-purple-50 text-[#6B46C1] border border-purple-200 font-bold">
                         {alert.priority || 'P2'} ({alert.priority_score ?? alert.risk_score ?? 60})
                       </span>
-                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#EAF3FB] text-[#1677C8] border border-[#BFDBFE] font-semibold">
+                      <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3] font-semibold">
                         Conf {alert.confidence_score ?? 70}%
                       </span>
                     </div>
-                    <span className="font-mono text-xs text-[#1677C8] font-bold">{alert.id}</span>
+                    <span className="font-mono text-xs text-[#17191D] font-bold">{alert.id}</span>
                   </div>
 
                   {/* Title */}
-                  <h3 className="text-sm font-bold text-[#0F172A] mb-2 leading-snug line-clamp-1">
+                  <h3 className="text-sm font-bold text-[#17191D] mb-2 leading-snug line-clamp-1">
                     {alert.title}
                   </h3>
 
                   {/* Compact 2x2 Metadata Grid */}
-                  <div className="grid grid-cols-2 gap-1.5 text-xs text-[#475569] font-mono bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0] mb-2.5">
+                  <div className="grid grid-cols-2 gap-1.5 text-xs text-[#555E69] font-mono bg-[#F4F6F8] p-2.5 rounded-lg border border-[#C7CDD3] mb-2.5">
                     <div className="flex items-center justify-between gap-1 overflow-hidden">
-                      <span className="text-[#64748B] text-[10px] font-sans">User:</span>
-                      <strong className="text-[#1677C8] truncate text-[11px]">{alert.primary_user || 'None'}</strong>
+                      <span className="text-[#555E69] text-[10px] font-sans">User:</span>
+                      <strong className="text-[#17191D] truncate text-[11px]">{alert.primary_user || 'None'}</strong>
                     </div>
                     <div className="flex items-center justify-between gap-1 overflow-hidden">
-                      <span className="text-[#64748B] text-[10px] font-sans">Source IP:</span>
-                      <strong className="text-[#0F172A] truncate text-[11px]">{alert.primary_ip || 'None'}</strong>
+                      <span className="text-[#555E69] text-[10px] font-sans">Source IP:</span>
+                      <strong className="text-[#17191D] truncate text-[11px]">{alert.primary_ip || 'None'}</strong>
                     </div>
                     <div className="flex items-center justify-between gap-1 overflow-hidden">
-                      <span className="text-[#64748B] text-[10px] font-sans">First seen:</span>
-                      <span className="text-[#475569] truncate text-[10px]">{formatTimestamp(alert.first_seen)}</span>
+                      <span className="text-[#555E69] text-[10px] font-sans">First seen:</span>
+                      <span className="text-[#555E69] truncate text-[10px]">{formatTimestamp(alert.first_seen)}</span>
                     </div>
                     <div className="flex items-center justify-between gap-1 overflow-hidden">
-                      <span className="text-[#64748B] text-[10px] font-sans">Evidence:</span>
-                      <strong className="text-[#059669] text-[11px]">{eventCount} events</strong>
+                      <span className="text-[#555E69] text-[10px] font-sans">Evidence:</span>
+                      <strong className="text-[#16A34A] text-[11px]">{eventCount} events</strong>
                     </div>
                   </div>
 
                   {/* Summary (1-2 lines) */}
-                  <p className="text-[11px] text-[#475569] leading-relaxed line-clamp-2 mb-2">
+                  <p className="text-[11px] text-[#555E69] leading-relaxed line-clamp-2 mb-2">
                     {alert.what_happened}
                   </p>
 
@@ -1006,7 +1007,7 @@ export default function AlertsList({
                     onClick={() => toggleCardExpand(alert.id)}
                     aria-expanded={isExpanded}
                     aria-controls={`correlation-details-${alert.id}`}
-                    className="text-[11px] text-[#1677C8] hover:text-[#1366AC] font-semibold flex items-center gap-1 mb-2.5 transition focus:outline-none focus-visible:underline"
+                    className="text-[11px] text-[#17191D] hover:text-[#E51B36] font-semibold flex items-center gap-1 mb-2.5 transition focus:outline-none focus-visible:underline"
                   >
                     {isExpanded ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
                     <span>{isExpanded ? 'Hide correlation details' : 'Show correlation details'}</span>
@@ -1016,89 +1017,89 @@ export default function AlertsList({
                   {isExpanded && (
                     <div 
                       id={`correlation-details-${alert.id}`}
-                      className="mb-3 p-3.5 bg-[#F8FAFC] border border-[#DDE3EA] rounded-lg text-xs space-y-3 animate-fadeIn shadow-inner"
+                      className="mb-3 p-3.5 bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg text-xs space-y-3 animate-fadeIn shadow-inner"
                       role="region"
                       aria-label={`Correlation details for incident ${alert.id}`}
                     >
                       {/* 1. What happened? */}
                       <div>
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1677C8] mb-0.5">
-                          <Activity className="w-3 h-3 text-[#1677C8]" />
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17191D] mb-0.5">
+                          <Activity className="w-3 h-3 text-[#17191D]" />
                           <span>1. What Happened?</span>
                         </div>
-                        <p className="text-xs text-[#252B33] leading-relaxed">
+                        <p className="text-xs text-[#17191D] leading-relaxed">
                           {alert.what_happened || 'Incident telemetry correlated across multiple sequential events.'}
                         </p>
                       </div>
 
                       {/* 2. Why was it flagged? */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
+                      <div className="pt-2 border-t border-[#C7CDD3]">
                         <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#DD6B20] mb-0.5">
                           <AlertTriangle className="w-3 h-3 text-[#DD6B20]" />
                           <span>2. Why Was It Flagged?</span>
                         </div>
                         <div className="space-y-1">
-                          <p className="text-[11px] text-[#475569]">
-                            <strong className="text-[#252B33]">Rule:</strong> <span className="font-mono text-[#0F172A]">{alert.rule_id || 'Multi-Event Heuristic Rule'}</span>
+                          <p className="text-[11px] text-[#555E69]">
+                            <strong className="text-[#17191D]">Rule:</strong> <span className="font-mono text-[#17191D]">{alert.rule_id || 'Multi-Event Heuristic Rule'}</span>
                           </p>
-                          <p className="text-[11px] text-[#475569] leading-relaxed">
-                            <strong className="text-[#252B33]">Criteria:</strong> {alert.why_correlated || 'Correlated based on temporal proximity and shared entity identifiers.'}
+                          <p className="text-[11px] text-[#555E69] leading-relaxed">
+                            <strong className="text-[#17191D]">Criteria:</strong> {alert.why_correlated || 'Correlated based on temporal proximity and shared entity identifiers.'}
                           </p>
                         </div>
                       </div>
 
                       {/* 3. Evidence summary */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1677C8] mb-1">
-                          <Database className="w-3 h-3 text-[#1677C8]" />
+                      <div className="pt-2 border-t border-[#C7CDD3]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17191D] mb-1">
+                          <Database className="w-3 h-3 text-[#17191D]" />
                           <span>3. Evidence Summary</span>
                         </div>
-                        <div className="flex items-center justify-between text-[11px] text-[#475569] mb-1.5">
+                        <div className="flex items-center justify-between text-[11px] text-[#555E69] mb-1.5">
                           <span>Supporting events:</span>
-                          <strong className="font-mono text-[#252B33] font-bold">{eventCount} events</strong>
+                          <strong className="font-mono text-[#17191D] font-bold">{eventCount} events</strong>
                         </div>
                         {alert.supporting_event_ids && alert.supporting_event_ids.length > 0 ? (
                           <div className="flex flex-wrap gap-1">
                             {alert.supporting_event_ids.slice(0, 6).map((eid, idx) => (
                               <span 
                                 key={idx} 
-                                className="px-1.5 py-0.5 rounded bg-white border border-[#DDE3EA] font-mono text-[10px] text-[#252B33] shadow-subtle"
+                                className="px-1.5 py-0.5 rounded bg-white border border-[#C7CDD3] font-mono text-[10px] text-[#17191D] shadow-subtle"
                               >
                                 {eid}
                               </span>
                             ))}
                             {alert.supporting_event_ids.length > 6 && (
-                              <span className="px-1.5 py-0.5 rounded bg-[#E2E8F0] text-[10px] text-[#64748B] font-mono font-semibold">
+                              <span className="px-1.5 py-0.5 rounded bg-[#C7CDD3] text-[10px] text-[#555E69] font-mono font-semibold">
                                 +{alert.supporting_event_ids.length - 6} more
                               </span>
                             )}
                           </div>
                         ) : (
-                          <p className="text-[11px] text-[#94A3B8] italic">No event IDs linked</p>
+                          <p className="text-[11px] text-[#555E69] italic">No event IDs linked</p>
                         )}
                       </div>
 
                       {/* 4. Related identities and assets */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1677C8] mb-1">
-                          <User className="w-3 h-3 text-[#1677C8]" />
+                      <div className="pt-2 border-t border-[#C7CDD3]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17191D] mb-1">
+                          <User className="w-3 h-3 text-[#17191D]" />
                           <span>4. Related Identities & Assets</span>
                         </div>
                         <div className="grid grid-cols-2 gap-1.5 text-[11px] font-mono">
-                          <div className="bg-white p-1.5 rounded border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#657180] block font-sans">Account</span>
-                            <span className="text-[#1677C8] font-semibold truncate block">{alert.primary_user || 'Not specified'}</span>
+                          <div className="bg-white p-1.5 rounded border border-[#C7CDD3]">
+                            <span className="text-[10px] text-[#555E69] block font-sans">Account</span>
+                            <span className="text-[#17191D] font-semibold truncate block">{alert.primary_user || 'Not specified'}</span>
                           </div>
-                          <div className="bg-white p-1.5 rounded border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#657180] block font-sans">Source IP</span>
-                            <span className="text-[#252B33] font-semibold truncate block">{alert.primary_ip || 'Not recorded'}</span>
+                          <div className="bg-white p-1.5 rounded border border-[#C7CDD3]">
+                            <span className="text-[10px] text-[#555E69] block font-sans">Source IP</span>
+                            <span className="text-[#17191D] font-semibold truncate block">{alert.primary_ip || 'Not recorded'}</span>
                           </div>
-                          <div className="bg-white p-1.5 rounded border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#657180] block font-sans">Initial Host</span>
-                            <span className="text-[#252B33] font-semibold truncate block">{alert.primary_host || 'Not specified'}</span>
+                          <div className="bg-white p-1.5 rounded border border-[#C7CDD3]">
+                            <span className="text-[10px] text-[#555E69] block font-sans">Initial Host</span>
+                            <span className="text-[#17191D] font-semibold truncate block">{alert.primary_host || 'Not specified'}</span>
                           </div>
-                          <div className="bg-white p-1.5 rounded border border-[#E2E8F0]">
-                            <span className="text-[10px] text-[#657180] block font-sans">Targeted Endpoints</span>
+                          <div className="bg-white p-1.5 rounded border border-[#C7CDD3]">
+                            <span className="text-[10px] text-[#555E69] block font-sans">Targeted Endpoints</span>
                             <span className="text-[#8B5CF6] font-semibold truncate block">
                               {alert.targeted_hosts && alert.targeted_hosts.length > 0 ? alert.targeted_hosts.join(', ') : 'None'}
                             </span>
@@ -1107,41 +1108,41 @@ export default function AlertsList({
                       </div>
 
                       {/* 5. Time window */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#1677C8] mb-1">
-                          <Clock className="w-3 h-3 text-[#1677C8]" />
+                      <div className="pt-2 border-t border-[#C7CDD3]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#17191D] mb-1">
+                          <Clock className="w-3 h-3 text-[#17191D]" />
                           <span>5. Observation Window</span>
                         </div>
-                        <div className="text-[11px] text-[#475569] space-y-0.5 font-mono">
+                        <div className="text-[11px] text-[#555E69] space-y-0.5 font-mono">
                           <div className="flex justify-between">
-                            <span className="font-sans text-[#657180]">First observed:</span>
-                            <span className="text-[#252B33]">{formatTimestamp(alert.first_seen)}</span>
+                            <span className="font-sans text-[#555E69]">First observed:</span>
+                            <span className="text-[#17191D]">{formatTimestamp(alert.first_seen)}</span>
                           </div>
                           <div className="flex justify-between">
-                            <span className="font-sans text-[#657180]">Last observed:</span>
-                            <span className="text-[#252B33]">{formatTimestamp(alert.last_seen)}</span>
+                            <span className="font-sans text-[#555E69]">Last observed:</span>
+                            <span className="text-[#17191D]">{formatTimestamp(alert.last_seen)}</span>
                           </div>
                         </div>
                       </div>
 
                       {/* 6. What remains uncertain? */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#657180] mb-0.5">
-                          <HelpCircle className="w-3 h-3 text-[#657180]" />
+                      <div className="pt-2 border-t border-[#C7CDD3]">
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#555E69] mb-0.5">
+                          <HelpCircle className="w-3 h-3 text-[#555E69]" />
                           <span>6. What Remains Uncertain?</span>
                         </div>
-                        <p className="text-[11px] text-[#475569] leading-relaxed">
+                        <p className="text-[11px] text-[#555E69] leading-relaxed">
                           {alert.what_remains_uncertain || 'Investigative hypothesis based on heuristics; requires verification against host process trees and external threat intelligence.'}
                         </p>
                       </div>
 
                       {/* 7. Recommended next step */}
-                      <div className="pt-2 border-t border-[#E2E8F0]">
+                      <div className="pt-2 border-t border-[#C7CDD3]">
                         <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#16A34A] mb-0.5">
                           <CheckCircle className="w-3 h-3 text-[#16A34A]" />
                           <span>7. Recommended Next Step</span>
                         </div>
-                        <p className="text-[11px] text-[#166534] bg-emerald-50 border border-emerald-200 rounded p-2 leading-relaxed">
+                        <p className="text-[11px] text-[#16A34A] bg-emerald-50 border border-emerald-200 rounded p-2 leading-relaxed">
                           {alert.recommended_actions && alert.recommended_actions.length > 0 
                             ? alert.recommended_actions[0] 
                             : `Verify account activity with user '${alert.primary_user || 'account holder'}' out-of-band and inspect recent IdP access records.`}
@@ -1152,32 +1153,32 @@ export default function AlertsList({
                 </div>
 
                 {/* Bottom Row Actions */}
-                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#DDE3EA]">
+                <div className="flex items-center justify-between gap-2 pt-3 border-t border-[#C7CDD3]">
                   {/* Action toolbar */}
                   <div className="flex items-center gap-1.5 flex-wrap">
                     {onSelectAlert && (
                       <button
                         onClick={() => onSelectAlert(alert)}
-                        className="px-2 py-1.5 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle group"
+                        className="px-2 py-1.5 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle group"
                         title="View Full Alert Details & Supporting Evidence Modal"
                       >
-                        <Eye className="w-3.5 h-3.5 text-[#1677C8] group-hover:scale-110 transition-transform" />
+                        <Eye className="w-3.5 h-3.5 text-[#17191D] group-hover:scale-110 transition-transform" />
                         <span className="font-medium">Details</span>
                       </button>
                     )}
 
                     <button
                       onClick={() => (onNavigateGraph ? onNavigateGraph(alert) : onNavigateTraceback(alert))}
-                      className="px-2 py-1.5 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle group"
+                      className="px-2 py-1.5 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle group"
                       title="View Contextual Incident Severity & Timeline Progression Graph"
                     >
-                      <LineChart className="w-3.5 h-3.5 text-[#1677C8] group-hover:scale-110 transition-transform" />
+                      <LineChart className="w-3.5 h-3.5 text-[#17191D] group-hover:scale-110 transition-transform" />
                       <span className="font-medium">Graph</span>
                     </button>
 
                     <button
                       onClick={() => onNavigateTraceback(alert)}
-                      className="px-2 py-1.5 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle group"
+                      className="px-2 py-1.5 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle group"
                       title="Reconstruct User & Asset Activity in Traceback"
                     >
                       <Network className="w-3.5 h-3.5 text-[#8B5CF6] group-hover:scale-110 transition-transform" />
@@ -1186,16 +1187,16 @@ export default function AlertsList({
 
                     <button
                       onClick={() => onCreateCase(alert)}
-                      className="px-2 py-1.5 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+                      className="px-2 py-1.5 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
                       title="Create Investigation Case"
                     >
-                      <FolderPlus className="w-3.5 h-3.5 text-[#1677C8]" />
+                      <FolderPlus className="w-3.5 h-3.5 text-[#17191D]" />
                       <span className="hidden sm:inline">Case</span>
                     </button>
 
                     <button
                       onClick={() => onDownloadPdf(alert.id)}
-                      className="px-2 py-1.5 rounded-md text-xs bg-[#F0F3F6] hover:bg-[#E2E8F0] text-[#252B33] border border-[#DDE3EA] transition flex items-center gap-1 shadow-subtle"
+                      className="px-2 py-1.5 rounded-md text-xs bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[#17191D] border border-[#C7CDD3] transition flex items-center gap-1 shadow-subtle"
                       title="Download PDF Investigation Report"
                     >
                       <FileDown className="w-3.5 h-3.5 text-[#16A34A]" />
@@ -1203,14 +1204,25 @@ export default function AlertsList({
                     </button>
                   </div>
 
-                  {/* Primary "Investigate Incident" Arrow Button */}
-                  <button
-                    onClick={() => handleStartInvestigation(alert)}
-                    className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#1677C8] hover:bg-[#1366AC] text-white shadow-sm transition flex items-center gap-1.5 group shrink-0"
-                  >
-                    <span>Investigate Incident</span>
-                    <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
-                  </button>
+                  {/* Primary Incident Workspace & Flowchart Buttons */}
+                  <div className="flex items-center gap-1.5 shrink-0">
+                    {onOpenIncident && (
+                      <button
+                        onClick={() => onOpenIncident(alert)}
+                        className="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] shadow-subtle transition"
+                        title="Open Full Incident Detail Workspace"
+                      >
+                        Incident Detail
+                      </button>
+                    )}
+                    <button
+                      onClick={() => handleStartInvestigation(alert)}
+                      className="px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-sm transition flex items-center gap-1.5 group shrink-0"
+                    >
+                      <span>Investigate Incident</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform group-hover:translate-x-1" />
+                    </button>
+                  </div>
                 </div>
               </div>
             );
@@ -1220,7 +1232,7 @@ export default function AlertsList({
 
       {/* Pagination Bar */}
       {totalAlertPages > 1 && (
-        <div className="bg-white border border-[#DDE3EA] rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-[#475569] shadow-subtle">
+        <div className="bg-white border border-[#C7CDD3] rounded-xl px-4 py-2.5 flex items-center justify-between text-xs text-[#555E69] shadow-subtle">
           <span className="font-mono">
             Showing {(alertsPage - 1) * ALERTS_PAGE_SIZE + 1}–{Math.min(alertsPage * ALERTS_PAGE_SIZE, filteredAlerts.length)} of {filteredAlerts.length} correlated alerts
           </span>
@@ -1229,18 +1241,18 @@ export default function AlertsList({
               type="button"
               onClick={() => setAlertsPage(p => Math.max(1, p - 1))}
               disabled={alertsPage <= 1}
-              className="px-2.5 py-1 rounded border border-[#DDE3EA] bg-[#F8FAFC] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+              className="px-2.5 py-1 rounded border border-[#C7CDD3] bg-[#F4F6F8] hover:bg-[#F4F6F8] disabled:opacity-40 disabled:cursor-not-allowed font-medium"
             >
               Previous
             </button>
-            <span className="font-mono font-semibold text-[#0F172A]">
+            <span className="font-mono font-semibold text-[#17191D]">
               Page {alertsPage} / {totalAlertPages}
             </span>
             <button
               type="button"
               onClick={() => setAlertsPage(p => Math.min(totalAlertPages, p + 1))}
               disabled={alertsPage >= totalAlertPages}
-              className="px-2.5 py-1 rounded border border-[#DDE3EA] bg-[#F8FAFC] hover:bg-[#F1F5F9] disabled:opacity-40 disabled:cursor-not-allowed font-medium"
+              className="px-2.5 py-1 rounded border border-[#C7CDD3] bg-[#F4F6F8] hover:bg-[#F4F6F8] disabled:opacity-40 disabled:cursor-not-allowed font-medium"
             >
               Next
             </button>

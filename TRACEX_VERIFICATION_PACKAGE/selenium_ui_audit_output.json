@@ -1,0 +1,103 @@
+{
+  "executed_at_utc": "2026-11-29T08:40:16Z",
+  "target_url": "http://127.0.0.1:5173/",
+  "desktop_views": {
+    "dashboard": {
+      "pass": true,
+      "recharts_count": 2,
+      "suspicious_table_rows": 6
+    },
+    "log_explorer": {
+      "pass": true,
+      "scatter_chart_rendered": true,
+      "table_rows_unfiltered": 16,
+      "table_rows_filtered": 5
+    },
+    "correlated_alerts": {
+      "pass": true,
+      "severity_filter_works": true
+    },
+    "timeline": {
+      "pass": true,
+      "has_incident_markers": true
+    },
+    "traceback": {
+      "pass": true,
+      "relationship_nodes": 9,
+      "relationship_edges": 8,
+      "entity_nodes": 24,
+      "entity_edges": 49,
+      "edge_legend_present": true,
+      "node_click_inspected": true
+    },
+    "evidence_inspector": {
+      "pass": true,
+      "raw_terminal_present": true,
+      "severity_explanation_toggled": true
+    },
+    "mitre_matrix": {
+      "pass": true,
+      "t1110_search_verified": true
+    },
+    "case_management": {
+      "pass": true,
+      "new_case_modal_opened": true
+    },
+    "soc_simulator": {
+      "pass": true,
+      "simulation_executed": true
+    }
+  },
+  "modals": {
+    "incident_graph_modal": {
+      "pass": true,
+      "opened": true,
+      "has_recharts_graph": true,
+      "details_toggled": true,
+      "closed_cleanly": true
+    },
+    "alert_detail_modal": {
+      "pass": true,
+      "opened": true,
+      "priority_breakdown_toggled": true
+    },
+    "playbooks_modal": {
+      "pass": true,
+      "opened": true,
+      "simulated_execution": true,
+      "history_tab_loaded": true,
+      "reopened_cleanly": true
+    },
+    "upload_modal": {
+      "pass": true
+    },
+    "export_modal": {
+      "pass": true
+    }
+  },
+  "responsive": {
+    "desktop_1440": {
+      "horizontal_overflow": false,
+      "mobile_menu_btn": 1
+    },
+    "laptop_1280": {
+      "horizontal_overflow": false,
+      "mobile_menu_btn": 1
+    },
+    "tablet_768": {
+      "horizontal_overflow": false,
+      "mobile_menu_btn": 1
+    },
+    "mobile_390": {
+      "horizontal_overflow": false,
+      "mobile_menu_btn": 1,
+      "mobile_drawer_opened_and_closed": true
+    }
+  },
+  "errors": {
+    "console_severe_count": 0,
+    "console_severe": [],
+    "failed_network_count": 0,
+    "failed_network": []
+  }
+}

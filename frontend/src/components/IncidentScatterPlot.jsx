@@ -13,11 +13,11 @@ import {
 
 // ─── Category colour palette (Wazuh enterprise theme) ─────────────────────────
 const CAT_PALETTE = {
-  AUTHENTICATION: { fill: '#1677C8', label: 'Authentication', shape: 'circle'   },
-  SYSTEM:         { fill: '#DD6B20', label: 'System',         shape: 'square'   },
-  NETWORK:        { fill: '#6B46C1', label: 'Network',        shape: 'triangle' },
+  AUTHENTICATION: { fill: '#46515C', label: 'Authentication', shape: 'circle'   },
+  SYSTEM:         { fill: '#555E69', label: 'System',         shape: 'square'   },
+  NETWORK:        { fill: '#E51B36', label: 'Network',        shape: 'triangle' },
 };
-const FALLBACK_FILL = '#657180';
+const FALLBACK_FILL = '#555E69';
 
 function catFill(cat) { return CAT_PALETTE[cat]?.fill ?? FALLBACK_FILL; }
 
@@ -49,14 +49,14 @@ function friendlyLabel(event_type) {
 
 // ─── Severity band helpers ─────────────────────────────────────────────────────
 function sevColor(score) {
-  if (score >= 7.0) return 'text-[#C53030]';
+  if (score >= 7.0) return 'text-[#B9162D]';
   if (score >= 4.5) return 'text-[#DD6B20]';
-  return 'text-[#1677C8]';
+  return 'text-[#17191D]';
 }
 function sevBadgeClass(score) {
-  if (score >= 7.0) return 'bg-[#FDE8E8] text-[#C53030] border-[#F8B4B4]';
+  if (score >= 7.0) return 'bg-[#FCE8EC] text-[#B9162D] border-[#E51B36]';
   if (score >= 4.5) return 'bg-[#FEEBC8] text-[#DD6B20] border-[#FBD38D]';
-  return 'bg-[#EAF3FB] text-[#1677C8] border-[#BFDBFE]';
+  return 'bg-[#F4F6F8] text-[#17191D] border-[#C7CDD3]';
 }
 function sevLabel(score) {
   if (score >= 7.0) return 'High Risk';
@@ -72,56 +72,56 @@ function ScatterTooltip({ active, payload }) {
   const explanation = d.explanation || d.what_happened || d.description;
 
   return (
-    <div className="bg-white border border-[#DDE3EA] rounded-xl shadow-xl p-3.5 text-xs max-w-[280px] pointer-events-none text-[#252B33]">
+    <div className="bg-white border border-[#C7CDD3] rounded-xl shadow-xl p-3.5 text-xs max-w-[280px] pointer-events-none text-[#17191D]">
       {/* Header */}
-      <div className="flex items-start justify-between gap-2 border-b border-[#DDE3EA] pb-2 mb-2">
-        <span className="font-semibold text-[#252B33] leading-snug">{friendlyLabel(d.event_type)}</span>
+      <div className="flex items-start justify-between gap-2 border-b border-[#C7CDD3] pb-2 mb-2">
+        <span className="font-semibold text-[#17191D] leading-snug">{friendlyLabel(d.event_type)}</span>
         <span className={`shrink-0 font-mono font-bold px-1.5 py-0.5 rounded text-[10px] border ${sevBadgeClass(score)}`}>
           {score.toFixed(1)}
         </span>
       </div>
 
-      <div className="space-y-1 text-[#475569]">
+      <div className="space-y-1 text-[#555E69]">
         <div className="flex gap-1.5">
-          <span className="text-[#657180] w-16 shrink-0">Time</span>
-          <span className="font-mono text-[#252B33] text-[11px]">{d.timeLabel}</span>
+          <span className="text-[#555E69] w-16 shrink-0">Time</span>
+          <span className="font-mono text-[#17191D] text-[11px]">{d.timeLabel}</span>
         </div>
         <div className="flex gap-1.5">
-          <span className="text-[#657180] w-16 shrink-0">Category</span>
+          <span className="text-[#555E69] w-16 shrink-0">Category</span>
           <span className="font-medium" style={{ color: catFill(d.category) }}>{d.category}</span>
         </div>
         <div className="flex gap-1.5">
-          <span className="text-[#657180] w-16 shrink-0">Severity</span>
+          <span className="text-[#555E69] w-16 shrink-0">Severity</span>
           <span className={`font-mono font-semibold ${sevColor(score)}`}>
             {score.toFixed(1)} / 10 — {sevLabel(score)}
           </span>
         </div>
         {d.user && (
           <div className="flex gap-1.5">
-            <span className="text-[#657180] w-16 shrink-0">User</span>
-            <span className="font-mono text-[#252B33]">{d.user}</span>
+            <span className="text-[#555E69] w-16 shrink-0">User</span>
+            <span className="font-mono text-[#17191D]">{d.user}</span>
           </div>
         )}
         {d.source_ip && (
           <div className="flex gap-1.5">
-            <span className="text-[#657180] w-16 shrink-0">Source IP</span>
-            <span className="font-mono text-[#252B33]">{d.source_ip}</span>
+            <span className="text-[#555E69] w-16 shrink-0">Source IP</span>
+            <span className="font-mono text-[#17191D]">{d.source_ip}</span>
           </div>
         )}
       </div>
 
       {explanation ? (
-        <div className="mt-2 pt-2 border-t border-[#DDE3EA]">
-          <p className="text-[10px] text-[#657180] uppercase tracking-wider mb-0.5 font-semibold">Why flagged</p>
-          <p className="text-[11px] text-[#475569] leading-relaxed">{explanation}</p>
+        <div className="mt-2 pt-2 border-t border-[#C7CDD3]">
+          <p className="text-[10px] text-[#555E69] uppercase tracking-wider mb-0.5 font-semibold">Why flagged</p>
+          <p className="text-[11px] text-[#555E69] leading-relaxed">{explanation}</p>
         </div>
       ) : (
-        <div className="mt-2 pt-2 border-t border-[#DDE3EA]">
-          <p className="text-[11px] text-[#94A3B8] italic">No explanation available for this event.</p>
+        <div className="mt-2 pt-2 border-t border-[#C7CDD3]">
+          <p className="text-[11px] text-[#555E69] italic">No explanation available for this event.</p>
         </div>
       )}
 
-      <div className="mt-2 text-[10px] text-[#1677C8] font-mono text-center font-medium">
+      <div className="mt-2 text-[10px] text-[#17191D] font-mono text-center font-medium">
         Click to inspect evidence →
       </div>
     </div>
@@ -133,17 +133,17 @@ function HistogramTooltip({ active, payload, label }) {
   if (!active || !payload?.length) return null;
   const data = payload[0].payload;
   return (
-    <div className="bg-white border border-[#DDE3EA] rounded-xl shadow-xl p-3 text-xs min-w-[200px] pointer-events-none text-[#252B33]">
-      <div className="flex items-center justify-between border-b border-[#DDE3EA] pb-1.5 mb-2">
-        <span className="font-bold text-[#0F172A] font-mono">{data.time} ({data.date})</span>
-        <span className="font-semibold text-xs text-[#059669] bg-[#ECFDF5] px-1.5 py-0.5 rounded border border-[#A7F3D0]">
+    <div className="bg-white border border-[#C7CDD3] rounded-xl shadow-xl p-3 text-xs min-w-[200px] pointer-events-none text-[#17191D]">
+      <div className="flex items-center justify-between border-b border-[#C7CDD3] pb-1.5 mb-2">
+        <span className="font-bold text-[#17191D] font-mono">{data.time} ({data.date})</span>
+        <span className="font-semibold text-xs text-[#16A34A] bg-[#F4F6F8] px-1.5 py-0.5 rounded border border-[#C7CDD3]">
           {data.total} logs
         </span>
       </div>
       <div className="space-y-1.5 text-[11px]">
-        <div className="flex justify-between items-center text-[#1677C8]">
+        <div className="flex justify-between items-center text-[#17191D]">
           <span className="flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#1677C8]" />
+            <span className="w-2 h-2 rounded-full bg-[#46515C]" />
             Authentication:
           </span>
           <span className="font-mono font-bold">{data.AUTHENTICATION}</span>
@@ -163,9 +163,9 @@ function HistogramTooltip({ active, payload, label }) {
           <span className="font-mono font-bold">{data.NETWORK}</span>
         </div>
         {data.highSeverity > 0 && (
-          <div className="pt-1.5 mt-1 border-t border-[#F1F5F9] flex justify-between items-center text-[#DC2626] font-semibold">
+          <div className="pt-1.5 mt-1 border-t border-[#F4F6F8] flex justify-between items-center text-[#E51B36] font-semibold">
             <span className="flex items-center gap-1">
-              <Flame className="w-3 h-3 text-[#DC2626]" />
+              <Flame className="w-3 h-3 text-[#E51B36]" />
               High Risk (≥ 7.0):
             </span>
             <span className="font-mono">{data.highSeverity}</span>
@@ -205,10 +205,10 @@ function CustomDot(props) {
 function InfoPopup({ open, onClose }) {
   if (!open) return null;
   return (
-    <div className="absolute top-8 right-0 z-50 bg-white border border-[#DDE3EA] rounded-xl p-3.5 shadow-xl w-72 text-xs text-[#475569] leading-relaxed">
-      <button onClick={onClose} className="float-right text-[#94A3B8] hover:text-[#252B33] ml-2" aria-label="Close info">✕</button>
-      <p className="font-semibold text-[#252B33] mb-1.5">How to read this chart</p>
-      <p><strong className="text-[#1677C8]">Colors</strong> represent event categories — what type of activity occurred.</p>
+    <div className="absolute top-8 right-0 z-50 bg-white border border-[#C7CDD3] rounded-xl p-3.5 shadow-xl w-72 text-xs text-[#555E69] leading-relaxed">
+      <button onClick={onClose} className="float-right text-[#555E69] hover:text-[#17191D] ml-2" aria-label="Close info">✕</button>
+      <p className="font-semibold text-[#17191D] mb-1.5">How to read this chart</p>
+      <p><strong className="text-[#17191D]">Colors</strong> represent event categories — what type of activity occurred.</p>
       <ul className="mt-1.5 space-y-0.5 pl-2">
         {Object.values(CAT_PALETTE).map(({ fill, label }) => (
           <li key={label} className="flex items-center gap-2">
@@ -217,8 +217,8 @@ function InfoPopup({ open, onClose }) {
           </li>
         ))}
       </ul>
-      <p className="mt-2"><strong className="text-[#252B33]">Vertical position</strong> (Y-axis) shows severity — higher points are higher concern.</p>
-      <p className="mt-1.5 text-[#657180] text-[10px]">Severity is a prioritization score, not proof of malicious activity. All alerts are investigation leads requiring human review.</p>
+      <p className="mt-2"><strong className="text-[#17191D]">Vertical position</strong> (Y-axis) shows severity — higher points are higher concern.</p>
+      <p className="mt-1.5 text-[#555E69] text-[10px]">Severity is a prioritization score, not proof of malicious activity. All alerts are investigation leads requiring human review.</p>
     </div>
   );
 }
@@ -410,33 +410,33 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
     <div className="space-y-4">
 
       {/* ── Header & View Switcher Bar ───────────────────────────────────────── */}
-      <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 shadow-card">
+      <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 shadow-card">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
           <div>
             <div className="flex items-center gap-2">
-              <span className="p-1.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#059669]">
-                <Activity className="w-4 h-4 text-[#10B981]" />
+              <span className="p-1.5 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-[#16A34A]">
+                <Activity className="w-4 h-4 text-[#16A34A]" />
               </span>
-              <h2 className="text-sm font-bold text-[#0F172A] tracking-tight">
+              <h2 className="text-sm font-bold text-[#17191D] tracking-tight">
                 Log Explorer &amp; Correlation Workspace
               </h2>
             </div>
-            <p className="text-xs text-[#64748B] mt-1 max-w-xl">
+            <p className="text-xs text-[#555E69] mt-1 max-w-xl">
               Inspect raw and correlated telemetry across time distributions, surge histograms, and detailed SIEM event records.
             </p>
           </div>
 
           {/* View Switcher Controls */}
-          <div className="flex items-center rounded-xl bg-[#F1F5F9] border border-[#CBD5E1] p-1 shadow-subtle self-start lg:self-auto">
+          <div className="flex items-center rounded-xl bg-[#F4F6F8] border border-[#C7CDD3] p-1 shadow-subtle self-start lg:self-auto">
             <button
               onClick={() => setViewMode('scatter')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === 'scatter'
-                  ? 'bg-white text-[#0F172A] shadow-sm border border-[#E2E8F0]'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-white text-[#17191D] shadow-sm border border-[#C7CDD3]'
+                  : 'text-[#555E69] hover:text-[#17191D]'
               }`}
             >
-              <ScatterIcon className="w-3.5 h-3.5 text-[#10B981]" />
+              <ScatterIcon className="w-3.5 h-3.5 text-[#16A34A]" />
               <span>Scatter Plot</span>
             </button>
 
@@ -444,11 +444,11 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
               onClick={() => setViewMode('histogram')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === 'histogram'
-                  ? 'bg-white text-[#0F172A] shadow-sm border border-[#E2E8F0]'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-white text-[#17191D] shadow-sm border border-[#C7CDD3]'
+                  : 'text-[#555E69] hover:text-[#17191D]'
               }`}
             >
-              <BarChart2 className="w-3.5 h-3.5 text-[#2563EB]" />
+              <BarChart2 className="w-3.5 h-3.5 text-[#17191D]" />
               <span>Event Volume</span>
             </button>
 
@@ -456,13 +456,13 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
               onClick={() => setViewMode('table')}
               className={`flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold transition ${
                 viewMode === 'table'
-                  ? 'bg-white text-[#0F172A] shadow-sm border border-[#E2E8F0]'
-                  : 'text-[#64748B] hover:text-[#0F172A]'
+                  ? 'bg-white text-[#17191D] shadow-sm border border-[#C7CDD3]'
+                  : 'text-[#555E69] hover:text-[#17191D]'
               }`}
             >
               <TableIcon className="w-3.5 h-3.5 text-[#7C3AED]" />
               <span>Log Table</span>
-              <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-[#E2E8F0] text-[#334155] font-bold">
+              <span className="font-mono text-[10px] px-1.5 py-0.2 rounded bg-[#C7CDD3] text-[#334155] font-bold">
                 {totalFiltered}
               </span>
             </button>
@@ -470,18 +470,18 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
         </div>
 
         {/* Universal Filter Controls */}
-        <div className="mt-4 pt-3 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-3">
+        <div className="mt-4 pt-3 border-t border-[#C7CDD3] flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             {/* Category selector */}
-            <div className="flex items-center rounded-lg bg-[#F8FAFC] border border-[#CBD5E1] p-0.5 text-xs shadow-subtle">
+            <div className="flex items-center rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] p-0.5 text-xs shadow-subtle">
               {['ALL', 'AUTHENTICATION', 'SYSTEM', 'NETWORK'].map(cat => (
                 <button
                   key={cat}
                   onClick={() => setSelectedCategory(cat)}
                   className={`px-2.5 py-1 rounded-md text-[11px] font-medium transition ${
                     selectedCategory === cat
-                      ? 'bg-[#10B981] text-white shadow-sm font-semibold'
-                      : 'text-[#64748B] hover:text-[#0F172A]'
+                      ? 'bg-[#E51B36] text-white shadow-sm font-semibold'
+                      : 'text-[#555E69] hover:text-[#2D353F]'
                   }`}
                 >
                   {cat === 'AUTHENTICATION' ? 'Auth' : cat === 'SYSTEM' ? 'Sys' : cat === 'NETWORK' ? 'Net' : 'All Categories'}
@@ -490,49 +490,49 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
             </div>
 
             {/* Severity slider */}
-            <div className="flex items-center gap-2 bg-[#F8FAFC] border border-[#CBD5E1] px-3 py-1 rounded-lg text-xs shadow-subtle">
-              <span className="text-[#64748B] text-[11px] whitespace-nowrap">Min severity:</span>
+            <div className="flex items-center gap-2 bg-[#F4F6F8] border border-[#C7CDD3] px-3 py-1 rounded-lg text-xs shadow-subtle">
+              <span className="text-[#555E69] text-[11px] whitespace-nowrap">Min severity:</span>
               <input
                 type="range" min="1.0" max="9.0" step="0.5"
                 value={minSeverity}
                 onChange={e => setMinSeverity(parseFloat(e.target.value))}
-                className="w-20 accent-[#10B981] cursor-pointer"
+                className="w-20 accent-[#16A34A] cursor-pointer"
               />
-              <span className="font-mono text-[#059669] font-bold text-xs w-6 text-right">
+              <span className="font-mono text-[#16A34A] font-bold text-xs w-6 text-right">
                 {minSeverity.toFixed(1)}
               </span>
             </div>
 
             {/* Search */}
             <div className="relative">
-              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#94A3B8]" />
+              <Search className="w-3.5 h-3.5 absolute left-2.5 top-2.5 text-[#555E69]" />
               <input
                 type="text"
                 placeholder="Search user, host, IP, event…"
                 value={searchQuery}
                 onChange={e => { setSearchQuery(e.target.value); setCurrentPage(1); }}
-                className="bg-white border border-[#CBD5E1] rounded-lg pl-8 pr-3 py-1 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:ring-1 focus:ring-[#10B981] focus:border-[#10B981] w-48 shadow-subtle transition"
+                className="bg-white border border-[#C7CDD3] rounded-lg pl-8 pr-3 py-1 text-xs text-[#17191D] placeholder-[#555E69] focus:outline-none focus:ring-1 focus:ring-[#16A34A] focus:border-[#16A34A] w-48 shadow-subtle transition"
               />
             </div>
           </div>
 
           {/* Filter status & Reset */}
-          <div className="flex items-center gap-3 text-xs text-[#64748B]">
+          <div className="flex items-center gap-3 text-xs text-[#555E69]">
             {(selectedCategory !== 'ALL' || minSeverity > 1.0 || searchQuery) && (
               <button
                 onClick={() => { setSelectedCategory('ALL'); setMinSeverity(1.0); setSearchQuery(''); setCurrentPage(1); }}
-                className="text-[#10B981] hover:text-[#059669] text-[11px] underline font-medium"
+                className="text-[#16A34A] hover:text-[#16A34A] text-[11px] underline font-medium"
               >
                 Reset filters
               </button>
             )}
             <span className="font-mono text-[11px]">
-              Showing <strong className="text-[#0F172A]">{totalFiltered}</strong> of {events?.length || 0} events
+              Showing <strong className="text-[#17191D]">{totalFiltered}</strong> of {events?.length || 0} events
             </span>
             <div className="relative">
               <button
                 onClick={() => setShowInfo(v => !v)}
-                className="p-1 rounded text-[#64748B] hover:text-[#0F172A] transition"
+                className="p-1 rounded text-[#555E69] hover:text-[#17191D] transition"
                 title="Help info"
               >
                 <Info className="w-3.5 h-3.5" />
@@ -544,31 +544,31 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
       </div>
 
       {/* ── Main Dynamic View Container ──────────────────────────────────────── */}
-      <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 shadow-card">
+      <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 shadow-card">
 
         {/* Selected point alert notification */}
         {selectedPointId && (
-          <div className="mb-3 flex items-center justify-between px-3 py-2 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-xs text-[#059669]">
+          <div className="mb-3 flex items-center justify-between px-3 py-2 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-xs text-[#16A34A]">
             <span className="flex items-center gap-1.5 font-medium">
               <Eye className="w-3.5 h-3.5" />
               Event selected — loaded in the Forensic Evidence Inspector
             </span>
-            <button onClick={() => setSelectedPointId(null)} className="text-[#059669] hover:text-[#047857]" aria-label="Clear selection">✕</button>
+            <button onClick={() => setSelectedPointId(null)} className="text-[#16A34A] hover:text-[#16A34A]" aria-label="Clear selection">✕</button>
           </div>
         )}
 
         {totalFiltered === 0 ? (
-          <div className="flex flex-col items-center justify-center h-64 gap-3 text-center text-[#64748B]">
-            <Filter className="w-8 h-8 text-[#CBD5E1]" />
-            <p className="text-sm font-semibold text-[#0F172A]">No events match the current filters</p>
-            <p className="text-xs max-w-xs text-[#64748B]">Try lowering the minimum severity slider or clearing the search query.</p>
+          <div className="flex flex-col items-center justify-center h-64 gap-3 text-center text-[#555E69]">
+            <Filter className="w-8 h-8 text-[#C7CDD3]" />
+            <p className="text-sm font-semibold text-[#17191D]">No events match the current filters</p>
+            <p className="text-xs max-w-xs text-[#555E69]">Try lowering the minimum severity slider or clearing the search query.</p>
           </div>
         ) : (
           <>
             {/* ── VIEW 1: SCATTER PLOT ─────────────────────────────────────── */}
             {viewMode === 'scatter' && (
               <div>
-                <div className="flex items-center justify-between mb-3 text-xs text-[#64748B]">
+                <div className="flex items-center justify-between mb-3 text-xs text-[#555E69]">
                   <div className="flex items-center gap-4">
                     {Object.values(CAT_PALETTE).map(({ fill, label }) => (
                       <span key={label} className="flex items-center gap-1.5 font-medium">
@@ -577,7 +577,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                       </span>
                     ))}
                   </div>
-                  <span className="font-mono text-[11px] text-[#94A3B8]">
+                  <span className="font-mono text-[11px] text-[#555E69]">
                     Y: Severity (1.0 - 10.0) • X: Event Sequence
                   </span>
                 </div>
@@ -591,7 +591,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                       <XAxis
                         dataKey="xIndex"
                         name="Event Timeline"
-                        stroke="#657180"
+                        stroke="#555E69"
                         fontSize={10}
                         tickLine={false}
                         tickFormatter={xTickFmt}
@@ -599,7 +599,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                           value: 'Event Timeline',
                           position: 'insideBottom',
                           offset: -24,
-                          fill: '#657180',
+                          fill: '#555E69',
                           fontSize: 11,
                         }}
                       />
@@ -610,7 +610,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                         name="Severity (1.0–10.0)"
                         domain={[0, 10]}
                         ticks={[1, 2, 3, 4, 5, 6, 7, 8, 9, 10]}
-                        stroke="#657180"
+                        stroke="#555E69"
                         fontSize={10}
                         tickLine={false}
                         label={{
@@ -618,17 +618,17 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                           angle: -90,
                           position: 'insideLeft',
                           offset: -6,
-                          fill: '#657180',
+                          fill: '#555E69',
                           fontSize: 11,
                         }}
                       />
 
                       <ZAxis range={[55, 55]} />
 
-                      <ReferenceLine y={7.0} stroke="#C5303040" strokeDasharray="4 3" label={{ value: 'High Risk', fill: '#C53030', fontSize: 9, position: 'right' }} />
+                      <ReferenceLine y={7.0} stroke="#B9162D40" strokeDasharray="4 3" label={{ value: 'High Risk', fill: '#B9162D', fontSize: 9, position: 'right' }} />
                       <ReferenceLine y={4.5} stroke="#DD6B2040" strokeDasharray="4 3" label={{ value: 'Attention', fill: '#DD6B20', fontSize: 9, position: 'right' }} />
 
-                      <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: '3 3', stroke: '#CBD5E1' }} />
+                      <Tooltip content={<ScatterTooltip />} cursor={{ strokeDasharray: '3 3', stroke: '#C7CDD3' }} />
 
                       <Scatter
                         name="Authentication"
@@ -658,9 +658,9 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                   </ResponsiveContainer>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#64748B]">
+                <div className="mt-3 pt-2 border-t border-[#C7CDD3] flex flex-wrap items-center justify-between gap-2 text-[11px] text-[#555E69]">
                   <span className="flex items-center gap-1.5">
-                    <Info className="w-3.5 h-3.5 text-[#10B981]" />
+                    <Info className="w-3.5 h-3.5 text-[#16A34A]" />
                     Click any point to inspect full cryptographic evidence in the Forensic Evidence Inspector.
                   </span>
                   <span className="font-mono">1.0 (Benign) → 10.0 (High Concern)</span>
@@ -674,21 +674,21 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                 {/* Metric Summary Cards */}
                 {histogramStats && (
                   <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
-                    <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                      <span className="text-[10px] font-mono uppercase text-[#64748B] block font-semibold">Total Logs Binned</span>
-                      <strong className="text-base text-[#0F172A] font-mono">{totalFiltered}</strong>
+                    <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                      <span className="text-[10px] font-mono uppercase text-[#555E69] block font-semibold">Total Logs Binned</span>
+                      <strong className="text-base text-[#17191D] font-mono">{totalFiltered}</strong>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                      <span className="text-[10px] font-mono uppercase text-[#64748B] block font-semibold">Peak Burst Volume</span>
-                      <strong className="text-base text-[#2563EB] font-mono">{histogramStats.maxVolume} <span className="text-xs font-normal text-[#64748B]">events/bin</span></strong>
+                    <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                      <span className="text-[10px] font-mono uppercase text-[#555E69] block font-semibold">Peak Burst Volume</span>
+                      <strong className="text-base text-[#17191D] font-mono">{histogramStats.maxVolume} <span className="text-xs font-normal text-[#555E69]">events/bin</span></strong>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                      <span className="text-[10px] font-mono uppercase text-[#64748B] block font-semibold">High Risk Events</span>
-                      <strong className="text-base text-[#DC2626] font-mono">{histogramStats.totalHighRisk}</strong>
+                    <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                      <span className="text-[10px] font-mono uppercase text-[#555E69] block font-semibold">High Risk Events</span>
+                      <strong className="text-base text-[#E51B36] font-mono">{histogramStats.totalHighRisk}</strong>
                     </div>
-                    <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                      <span className="text-[10px] font-mono uppercase text-[#64748B] block font-semibold">Investigation Span</span>
-                      <strong className="text-base text-[#059669] font-mono">{histogramStats.spanMinutes} <span className="text-xs font-normal text-[#64748B]">minutes</span></strong>
+                    <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                      <span className="text-[10px] font-mono uppercase text-[#555E69] block font-semibold">Investigation Span</span>
+                      <strong className="text-base text-[#16A34A] font-mono">{histogramStats.spanMinutes} <span className="text-xs font-normal text-[#555E69]">minutes</span></strong>
                     </div>
                   </div>
                 )}
@@ -700,19 +700,19 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                       <CartesianGrid strokeDasharray="3 3" stroke="#EDF2F7" vertical={false} />
                       <XAxis
                         dataKey="time"
-                        stroke="#657180"
+                        stroke="#555E69"
                         fontSize={10}
                         tickLine={false}
                         label={{
                           value: 'Time Intervals (HH:MM UTC)',
                           position: 'insideBottom',
                           offset: -20,
-                          fill: '#657180',
+                          fill: '#555E69',
                           fontSize: 11,
                         }}
                       />
                       <YAxis
-                        stroke="#657180"
+                        stroke="#555E69"
                         fontSize={10}
                         tickLine={false}
                         label={{
@@ -720,7 +720,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                           angle: -90,
                           position: 'insideLeft',
                           offset: -2,
-                          fill: '#657180',
+                          fill: '#555E69',
                           fontSize: 11,
                         }}
                       />
@@ -731,14 +731,14 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                         iconType="circle"
                         wrapperStyle={{ fontSize: '11px', paddingBottom: '10px' }}
                       />
-                      <Bar dataKey="AUTHENTICATION" name="Authentication" stackId="stack" fill="#1677C8" radius={[0, 0, 0, 0]} />
+                      <Bar dataKey="AUTHENTICATION" name="Authentication" stackId="stack" fill="#17191D" radius={[0, 0, 0, 0]} />
                       <Bar dataKey="SYSTEM" name="System" stackId="stack" fill="#DD6B20" radius={[0, 0, 0, 0]} />
                       <Bar dataKey="NETWORK" name="Network" stackId="stack" fill="#6B46C1" radius={[3, 3, 0, 0]} />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
 
-                <div className="mt-3 pt-2 border-t border-[#E2E8F0] flex items-center justify-between text-[11px] text-[#64748B]">
+                <div className="mt-3 pt-2 border-t border-[#C7CDD3] flex items-center justify-between text-[11px] text-[#555E69]">
                   <span>Stacked bars represent event volume composition per time interval. Spikes indicate potential brute force or exfiltration bursts.</span>
                 </div>
               </div>
@@ -748,7 +748,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
             {viewMode === 'table' && (
               <div className="space-y-3">
                 {/* Table Header Bar */}
-                <div className="flex items-center justify-between text-xs text-[#64748B] pb-1">
+                <div className="flex items-center justify-between text-xs text-[#555E69] pb-1">
                   <span className="font-mono text-[11px]">
                     Displaying <strong>{paginatedLogs.length}</strong> records (Page {currentPage} of {totalPages})
                   </span>
@@ -758,7 +758,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                     <select
                       value={pageSize}
                       onChange={e => { setPageSize(Number(e.target.value)); setCurrentPage(1); }}
-                      className="bg-white border border-[#CBD5E1] rounded px-2 py-0.5 text-xs text-[#0F172A] focus:outline-none"
+                      className="bg-white border border-[#C7CDD3] rounded px-2 py-0.5 text-xs text-[#17191D] focus:outline-none"
                     >
                       <option value={25}>25</option>
                       <option value={50}>50</option>
@@ -768,53 +768,53 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                 </div>
 
                 {/* Table */}
-                <div className="overflow-x-auto border border-[#E2E8F0] rounded-xl shadow-subtle">
+                <div className="overflow-x-auto border border-[#C7CDD3] rounded-xl shadow-subtle">
                   <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-[#F8FAFC] text-[#475569] font-mono text-[10px] uppercase border-b border-[#E2E8F0] select-none">
+                    <thead className="bg-[#F4F6F8] text-[#555E69] font-mono text-[10px] uppercase border-b border-[#C7CDD3] select-none">
                       <tr>
                         <th className="py-2.5 px-3 w-8"></th>
                         <th
                           onClick={() => handleSort('timestamp')}
-                          className="py-2.5 px-3 cursor-pointer hover:text-[#0F172A] transition"
+                          className="py-2.5 px-3 cursor-pointer hover:text-[#17191D] transition"
                         >
                           <div className="flex items-center gap-1">
                             <span>Timestamp</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                            <ArrowUpDown className="w-3 h-3 text-[#555E69]" />
                           </div>
                         </th>
                         <th
                           onClick={() => handleSort('severity')}
-                          className="py-2.5 px-3 cursor-pointer hover:text-[#0F172A] transition"
+                          className="py-2.5 px-3 cursor-pointer hover:text-[#17191D] transition"
                         >
                           <div className="flex items-center gap-1">
                             <span>Severity</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                            <ArrowUpDown className="w-3 h-3 text-[#555E69]" />
                           </div>
                         </th>
                         <th
                           onClick={() => handleSort('category')}
-                          className="py-2.5 px-3 cursor-pointer hover:text-[#0F172A] transition"
+                          className="py-2.5 px-3 cursor-pointer hover:text-[#17191D] transition"
                         >
                           <div className="flex items-center gap-1">
                             <span>Category</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                            <ArrowUpDown className="w-3 h-3 text-[#555E69]" />
                           </div>
                         </th>
                         <th className="py-2.5 px-3">Event Action</th>
                         <th
                           onClick={() => handleSort('user')}
-                          className="py-2.5 px-3 cursor-pointer hover:text-[#0F172A] transition"
+                          className="py-2.5 px-3 cursor-pointer hover:text-[#17191D] transition"
                         >
                           <div className="flex items-center gap-1">
                             <span>User</span>
-                            <ArrowUpDown className="w-3 h-3 text-[#94A3B8]" />
+                            <ArrowUpDown className="w-3 h-3 text-[#555E69]" />
                           </div>
                         </th>
                         <th className="py-2.5 px-3">Host / Source IP</th>
                         <th className="py-2.5 px-3 text-right">Actions</th>
                       </tr>
                     </thead>
-                    <tbody className="divide-y divide-[#E2E8F0] bg-white">
+                    <tbody className="divide-y divide-[#C7CDD3] bg-white">
                       {paginatedLogs.map((log) => {
                         const isExpanded = !!expandedRows[log.id];
                         const score = Number(log.yValue ?? log.severity_score ?? 1.0);
@@ -823,16 +823,16 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                         return (
                           <React.Fragment key={log.id}>
                             <tr
-                              className={`hover:bg-[#F8FAFC] transition cursor-pointer ${
-                                isExpanded ? 'bg-[#F8FAFC]' : ''
+                              className={`hover:bg-[#F4F6F8] transition cursor-pointer ${
+                                isExpanded ? 'bg-[#F4F6F8]' : ''
                               }`}
                               onClick={() => toggleRowExpansion(log.id)}
                             >
-                              <td className="py-2.5 px-3 text-center text-[#94A3B8]">
+                              <td className="py-2.5 px-3 text-center text-[#555E69]">
                                 {isExpanded ? (
-                                  <ChevronDown className="w-4 h-4 text-[#0F172A]" />
+                                  <ChevronDown className="w-4 h-4 text-[#17191D]" />
                                 ) : (
-                                  <ChevronRight className="w-4 h-4 text-[#94A3B8]" />
+                                  <ChevronRight className="w-4 h-4 text-[#555E69]" />
                                 )}
                               </td>
 
@@ -842,7 +842,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
 
                               <td className="py-2.5 px-3 whitespace-nowrap">
                                 <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-mono font-bold border ${sevBadgeClass(score)}`}>
-                                  {score >= 7.0 && <Flame className="w-2.5 h-2.5 text-[#DC2626]" />}
+                                  {score >= 7.0 && <Flame className="w-2.5 h-2.5 text-[#E51B36]" />}
                                   {score.toFixed(1)}
                                 </span>
                               </td>
@@ -861,38 +861,38 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                               </td>
 
                               <td className="py-2.5 px-3">
-                                <div className="font-medium text-[#0F172A] leading-tight">
+                                <div className="font-medium text-[#17191D] leading-tight">
                                   {friendlyLabel(log.event_type)}
                                 </div>
-                                <div className="font-mono text-[10px] text-[#94A3B8]">
+                                <div className="font-mono text-[10px] text-[#555E69]">
                                   {log.event_type}
                                 </div>
                               </td>
 
-                              <td className="py-2.5 px-3 font-mono text-[11px] text-[#475569]">
+                              <td className="py-2.5 px-3 font-mono text-[11px] text-[#555E69]">
                                 {log.user ? (
-                                  <span className="px-1.5 py-0.5 rounded bg-[#F1F5F9] border border-[#E2E8F0] text-[#0F172A]">
+                                  <span className="px-1.5 py-0.5 rounded bg-[#F4F6F8] border border-[#C7CDD3] text-[#17191D]">
                                     {log.user}
                                   </span>
                                 ) : (
-                                  <span className="text-[#94A3B8]">—</span>
+                                  <span className="text-[#555E69]">—</span>
                                 )}
                               </td>
 
-                              <td className="py-2.5 px-3 font-mono text-[11px] text-[#475569] whitespace-nowrap">
+                              <td className="py-2.5 px-3 font-mono text-[11px] text-[#555E69] whitespace-nowrap">
                                 <div>{log.dest_host || log.host || '—'}</div>
                                 {log.source_ip && (
-                                  <div className="text-[10px] text-[#94A3B8]">{log.source_ip}</div>
+                                  <div className="text-[10px] text-[#555E69]">{log.source_ip}</div>
                                 )}
                               </td>
 
                               <td className="py-2.5 px-3 text-right whitespace-nowrap" onClick={e => e.stopPropagation()}>
                                 <button
                                   onClick={() => handleSelect(log)}
-                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#059669] border border-[#A7F3D0] transition shadow-subtle"
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-semibold bg-[#F4F6F8] hover:bg-[#D1FAE5] text-[#16A34A] border border-[#C7CDD3] transition shadow-subtle"
                                   title="Inspect in Forensic Evidence Inspector"
                                 >
-                                  <Eye className="w-3 h-3 text-[#10B981]" />
+                                  <Eye className="w-3 h-3 text-[#16A34A]" />
                                   <span>Inspect</span>
                                 </button>
                               </td>
@@ -900,29 +900,29 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
 
                             {/* Expanded Row Detail Drawer */}
                             {isExpanded && (
-                              <tr className="bg-[#F8FAFC]">
-                                <td colSpan={8} className="p-4 border-b border-[#E2E8F0]">
-                                  <div className="bg-white border border-[#E2E8F0] rounded-xl p-4 shadow-subtle space-y-3">
-                                    <div className="flex items-center justify-between border-b border-[#E2E8F0] pb-2">
+                              <tr className="bg-[#F4F6F8]">
+                                <td colSpan={8} className="p-4 border-b border-[#C7CDD3]">
+                                  <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 shadow-subtle space-y-3">
+                                    <div className="flex items-center justify-between border-b border-[#C7CDD3] pb-2">
                                       <div className="flex items-center gap-2">
-                                        <Database className="w-4 h-4 text-[#10B981]" />
-                                        <span className="font-semibold text-xs text-[#0F172A]">
-                                          Log Event Record: <span className="font-mono text-[#059669]">{log.id}</span>
+                                        <Database className="w-4 h-4 text-[#16A34A]" />
+                                        <span className="font-semibold text-xs text-[#17191D]">
+                                          Log Event Record: <span className="font-mono text-[#16A34A]">{log.id}</span>
                                         </span>
                                       </div>
 
                                       <div className="flex items-center gap-2">
                                         <button
                                           onClick={() => copyEventJson(log)}
-                                          className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium bg-white hover:bg-[#F8FAFC] text-[#475569] border border-[#CBD5E1] transition"
+                                          className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-medium bg-white hover:bg-[#F4F6F8] text-[#555E69] border border-[#C7CDD3] transition"
                                         >
-                                          {isCopied ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3 text-[#64748B]" />}
+                                          {isCopied ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3 text-[#555E69]" />}
                                           <span>{isCopied ? 'Copied' : 'Copy JSON'}</span>
                                         </button>
 
                                         <button
                                           onClick={() => handleSelect(log)}
-                                          className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#10B981] hover:bg-[#059669] text-white shadow-subtle transition"
+                                          className="flex items-center gap-1 px-2.5 py-1 rounded text-[11px] font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-subtle transition"
                                         >
                                           <ExternalLink className="w-3 h-3" />
                                           <span>Evidence Inspector</span>
@@ -932,21 +932,21 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
 
                                     {/* Event Details Grid */}
                                     <div className="grid grid-cols-2 md:grid-cols-4 gap-2.5 text-xs">
-                                      <div className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                                        <span className="text-[10px] text-[#64748B] block font-mono">Timestamp</span>
-                                        <span className="font-mono font-semibold text-[#0F172A]">{log.timestamp}</span>
+                                      <div className="p-2 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                                        <span className="text-[10px] text-[#555E69] block font-mono">Timestamp</span>
+                                        <span className="font-mono font-semibold text-[#17191D]">{log.timestamp}</span>
                                       </div>
-                                      <div className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                                        <span className="text-[10px] text-[#64748B] block font-mono">Event Type</span>
-                                        <span className="font-semibold text-[#0F172A]">{friendlyLabel(log.event_type)}</span>
+                                      <div className="p-2 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                                        <span className="text-[10px] text-[#555E69] block font-mono">Event Type</span>
+                                        <span className="font-semibold text-[#17191D]">{friendlyLabel(log.event_type)}</span>
                                       </div>
-                                      <div className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                                        <span className="text-[10px] text-[#64748B] block font-mono">User / Identity</span>
-                                        <span className="font-mono text-[#0F172A]">{log.user || 'None recorded'}</span>
+                                      <div className="p-2 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                                        <span className="text-[10px] text-[#555E69] block font-mono">User / Identity</span>
+                                        <span className="font-mono text-[#17191D]">{log.user || 'None recorded'}</span>
                                       </div>
-                                      <div className="p-2 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                                        <span className="text-[10px] text-[#64748B] block font-mono">Source IP / Host</span>
-                                        <span className="font-mono text-[#0F172A]">{log.source_ip || log.host || 'Local'}</span>
+                                      <div className="p-2 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                                        <span className="text-[10px] text-[#555E69] block font-mono">Source IP / Host</span>
+                                        <span className="font-mono text-[#17191D]">{log.source_ip || log.host || 'Local'}</span>
                                       </div>
                                     </div>
 
@@ -958,12 +958,12 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                                       </div>
                                     )}
 
-                                    {/* Raw JSON Code Block */}
+                                    {/* Raw JSON Code Block (Light White Panel) */}
                                     <div>
-                                      <span className="text-[10px] font-mono text-[#64748B] uppercase tracking-wider block mb-1 font-semibold">
+                                      <span className="text-[10px] font-mono text-[#555E69] uppercase tracking-wider block mb-1 font-semibold">
                                         Raw Telemetry Payload
                                       </span>
-                                      <pre className="p-2.5 rounded-lg bg-[#0F172A] text-[#E2E8F0] font-mono text-[11px] overflow-x-auto max-h-48 leading-relaxed">
+                                      <pre className="p-3 rounded-lg bg-[#FFFFFF] border border-[#C7CDD3] text-[#46515C] font-mono text-[11px] overflow-x-auto max-h-48 leading-relaxed shadow-inner">
                                         {JSON.stringify(log, null, 2)}
                                       </pre>
                                     </div>
@@ -980,7 +980,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
 
                 {/* Table Pagination Controls */}
                 <div className="flex items-center justify-between pt-2">
-                  <span className="text-xs text-[#64748B]">
+                  <span className="text-xs text-[#555E69]">
                     Page {currentPage} of {totalPages}
                   </span>
 
@@ -988,7 +988,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                     <button
                       onClick={() => setCurrentPage(p => Math.max(1, p - 1))}
                       disabled={currentPage === 1}
-                      className="px-2.5 py-1 rounded text-xs font-medium bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] transition disabled:opacity-40"
+                      className="px-2.5 py-1 rounded text-xs font-medium bg-white hover:bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3] transition disabled:opacity-40"
                     >
                       <ChevronLeft className="w-3.5 h-3.5 inline mr-1" />
                       Previous
@@ -1003,8 +1003,8 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                             onClick={() => setCurrentPage(pageNum)}
                             className={`w-7 h-7 rounded text-xs font-semibold transition ${
                               currentPage === pageNum
-                                ? 'bg-[#10B981] text-white shadow-subtle'
-                                : 'bg-white hover:bg-[#F8FAFC] text-[#475569] border border-[#E2E8F0]'
+                                ? 'bg-[#E51B36] text-white shadow-subtle'
+                                : 'bg-white hover:bg-[#F4F6F8] text-[#555E69] border border-[#C7CDD3]'
                             }`}
                           >
                             {pageNum}
@@ -1016,7 +1016,7 @@ export default function IncidentScatterPlot({ events, onInspectEvent }) {
                     <button
                       onClick={() => setCurrentPage(p => Math.min(totalPages, p + 1))}
                       disabled={currentPage === totalPages}
-                      className="px-2.5 py-1 rounded text-xs font-medium bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#CBD5E1] transition disabled:opacity-40"
+                      className="px-2.5 py-1 rounded text-xs font-medium bg-white hover:bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3] transition disabled:opacity-40"
                     >
                       Next
                       <ChevronRight className="w-3.5 h-3.5 inline ml-1" />

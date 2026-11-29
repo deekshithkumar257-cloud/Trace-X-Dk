@@ -1,106 +1,169 @@
 import React from 'react';
 import logoImg from '../assets/logo.png';
-import { 
-  Upload, RefreshCw, Zap, FileDown, 
-  Trash2, Database, AlertCircle, CheckCircle2 
+import {
+  Upload, Zap, FileDown, Trash2, Menu, ShieldCheck, AlertCircle
 } from 'lucide-react';
+import { SeverityBadge, StatusBadge } from './ui/SocPrimitives';
 
-export default function Navbar({ 
-  onOpenUpload, 
-  onLoadCanonical, 
-  onResetDemo, 
+const MODULE_TITLES = {
+  dashboard: { title: 'SOC Overview', category: 'Command Center' },
+  scatter: { title: 'Log Explorer', category: 'Telemetry' },
+  metrics: { title: 'Telemetry & Rule Metrics', category: 'Telemetry' },
+  alerts_feed: { title: 'Alerts Feed', category: 'Detection' },
+  alerts: { title: 'Correlated Alerts', category: 'Investigation' },
+  incidents: { title: 'Incident Detail', category: 'Investigation' },
+  timeline: { title: 'Investigation Timeline', category: 'Investigation' },
+  traceback: { title: 'Traceback Graph', category: 'Investigation' },
+  inspector: { title: 'Evidence Inspector', category: 'Forensics' },
+  mitre: { title: 'MITRE ATT&CK', category: 'Intelligence' },
+  cases: { title: 'Case Management', category: 'Operations' },
+  simulator: { title: 'SOC Simulator', category: 'Operations' },
+  reports: { title: 'Reports & Exports', category: 'Operations' },
+  settings: { title: 'Rules & System Settings', category: 'Administration' },
+};
+
+export default function Navbar({
+  activeTab = 'dashboard',
+  selectedIncident = null,
+  relatedAlertCount = 0,
+  onToggleMobileMenu,
+  onOpenUpload,
+  onLoadCanonical,
   onClearData,
   onOpenExport,
   loading,
   hasActiveData,
-  eventCount = 0
+  eventCount = 0,
+  apiHealthy = true,
 }) {
+  const mod = MODULE_TITLES[activeTab] || MODULE_TITLES.dashboard;
+
   return (
-    <header className="bg-white border-b border-[#E2E8F0] sticky top-0 z-40 px-4 lg:px-6 py-2.5 shadow-subtle text-[#0F172A]">
-      <div className="flex items-center justify-between gap-4">
-        {/* Brand & Wordmark */}
-        <div className="flex items-center gap-2.5">
-          <img 
-            src={logoImg} 
-            alt="TraceX Logo" 
-            className="h-8 w-auto max-h-8 object-contain shrink-0 select-none"
+    <header className="bg-[#FFFFFF] text-[#46515C] border-b border-[#C7CDD3] sticky top-0 z-40 px-3 sm:px-4 lg:px-5 h-14 flex items-center justify-between gap-3">
+      {/* Left: Mobile Drawer Trigger + Brand + Breadcrumb */}
+      <div className="flex items-center gap-3 min-w-0">
+        {onToggleMobileMenu && (
+          <button
+            type="button"
+            onClick={onToggleMobileMenu}
+            className="lg:hidden p-1.5 rounded-md text-[#555E69] hover:text-[#2D353F] hover:bg-[#F1F3F5] border border-[#C7CDD3]"
+            aria-label="Open navigation menu"
+          >
+            <Menu className="w-4 h-4" />
+          </button>
+        )}
+
+        <div className="flex items-center gap-2 shrink-0">
+          <img
+            src={logoImg}
+            alt="TraceX Logo"
+            className="h-7 w-auto max-h-7 object-contain shrink-0 select-none"
           />
-          <div className="flex items-center gap-2">
-            <span className="text-base font-bold tracking-tight text-[#0F172A]">
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm sm:text-base font-bold tracking-tight text-[#2D353F]">
               TraceX
             </span>
-            <span className="text-[10px] font-mono tracking-wider px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[#64748B] border border-[#E2E8F0] uppercase font-semibold">
-              Cybersecurity Platform
+            <span className="hidden sm:inline-block text-[10px] font-mono tracking-wider px-1.5 py-0.5 rounded bg-[#F4F6F8] text-[#555E69] border border-[#DDE2E7] uppercase font-semibold">
+              Enterprise SOC
             </span>
           </div>
         </div>
 
-        {/* Current Investigation Status */}
-        <div className="hidden md:flex items-center gap-2.5 px-3 py-1 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-xs font-mono">
-          {hasActiveData ? (
+        {/* Breadcrumb Navigation */}
+        <nav aria-label="Breadcrumb" className="hidden md:flex items-center gap-1.5 pl-3 ml-1 border-l border-[#DDE2E7] text-xs min-w-0">
+          <span className="text-[#555E69] font-medium whitespace-nowrap">{mod.category}</span>
+          <span className="text-[#C7CDD3]">/</span>
+          <span className="text-[#2D353F] font-semibold whitespace-nowrap">{mod.title}</span>
+          {activeTab === 'incidents' && selectedIncident && (
             <>
-              <span className="w-2 h-2 rounded-full bg-[#10B981] animate-pulse" />
-              <span className="text-[#0F172A] text-[11px] font-semibold">
-                Active Investigation ({eventCount} records)
+              <span className="text-[#C7CDD3]">/</span>
+              <span className="font-mono text-[11px] px-1.5 py-0.5 rounded bg-[#F4F6F8] border border-[#C7CDD3] text-[#46515C] font-semibold truncate max-w-[180px]">
+                {selectedIncident.id}
+              </span>
+            </>
+          )}
+        </nav>
+
+        {/* Contextual Incident Pills when viewing Incident Detail */}
+        {activeTab === 'incidents' && selectedIncident && (
+          <div className="hidden xl:flex items-center gap-1.5 pl-2">
+            <StatusBadge status={selectedIncident.status || 'New'} />
+            <SeverityBadge severity={selectedIncident.severity} />
+            <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F4F6F8] border border-[#DDE2E7] text-[#555E69]">
+              Related: {relatedAlertCount}
+            </span>
+          </div>
+        )}
+      </div>
+
+      {/* Right: Telemetry Health + Contextual Actions */}
+      <div className="flex items-center gap-2 shrink-0">
+        {/* Telemetry Health Indicator */}
+        <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-md bg-[#F4F6F8] border border-[#DDE2E7] text-[11px] font-mono">
+          {!apiHealthy ? (
+            <>
+              <AlertCircle className="w-3.5 h-3.5 text-[#E51B36]" />
+              <span className="text-[#B9162D] font-semibold">API Disconnected</span>
+            </>
+          ) : hasActiveData ? (
+            <>
+              <ShieldCheck className="w-3.5 h-3.5 text-[#16A34A]" />
+              <span className="text-[#46515C] font-semibold">
+                {eventCount.toLocaleString()} events
               </span>
             </>
           ) : (
             <>
-              <span className="w-2 h-2 rounded-full bg-[#94A3B8]" />
-              <span className="text-[#64748B] text-[11px]">
-                Ready — Awaiting Log File
-              </span>
+              <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
+              <span className="text-[#555E69]">Ready</span>
             </>
           )}
         </div>
 
-        {/* Action Controls */}
-        <div className="flex items-center gap-2">
-          {/* Upload Log File Button */}
-          <button
-            onClick={onOpenUpload}
-            className="flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-semibold bg-[#10B981] hover:bg-[#059669] text-white shadow-subtle transition"
-            title="Upload CSV or JSON log file"
-          >
-            <Upload className="w-3.5 h-3.5 text-white" />
-            <span>Upload Log File</span>
-          </button>
+        <button
+          type="button"
+          onClick={onOpenUpload}
+          className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-[#FFFFFF] transition shadow-subtle"
+          title="Upload CSV or JSON log file"
+        >
+          <Upload className="w-3.5 h-3.5" />
+          <span>Upload Logs</span>
+        </button>
 
-          {/* Export Report Button */}
-          <button
-            onClick={onOpenExport}
-            className="flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#F8FAFC] text-[#0F172A] border border-[#E2E8F0] transition shadow-subtle"
-            title="Export Investigation Report (PDF / CSV)"
-          >
-            <FileDown className="w-3.5 h-3.5 text-[#64748B]" />
-            <span className="hidden sm:inline">Export Report</span>
-          </button>
+        <button
+          type="button"
+          onClick={onOpenExport}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] transition shadow-subtle"
+          title="Export Investigation Report (PDF / CSV / JSON)"
+        >
+          <FileDown className="w-3.5 h-3.5 text-[#555E69]" />
+          <span className="hidden sm:inline">Export</span>
+        </button>
 
-          {/* Explicit Load Demo Data button */}
+        <button
+          type="button"
+          onClick={onLoadCanonical}
+          disabled={loading}
+          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] transition shadow-subtle disabled:opacity-50"
+          title="Load canonical attack demonstration scenario"
+        >
+          <Zap className="w-3.5 h-3.5 text-[#E51B36]" />
+          <span>Load Demo</span>
+        </button>
+
+        {hasActiveData && (
           <button
-            onClick={onLoadCanonical}
+            type="button"
+            onClick={onClearData}
             disabled={loading}
-            className="hidden lg:flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-semibold bg-white hover:bg-[#F8FAFC] text-[#D97706] border border-[#E2E8F0] transition shadow-subtle"
-            title="Explicitly load demo attack scenario"
+            className="p-1.5 rounded-md text-[#555E69] hover:text-[#B9162D] bg-[#FFFFFF] hover:bg-[#FCE8EC] border border-[#C7CDD3] hover:border-[#E51B36]/40 transition disabled:opacity-50"
+            title="Clear active investigation telemetry"
+            aria-label="Clear active investigation data"
           >
-            <Zap className="w-3.5 h-3.5 text-[#D97706]" />
-            <span>Load Demo Data</span>
+            <Trash2 className="w-3.5 h-3.5" />
           </button>
-
-          {/* Clear Data Button (when active data exists) */}
-          {hasActiveData && (
-            <button
-              onClick={onClearData}
-              disabled={loading}
-              className="p-1.5 rounded-lg text-[#64748B] hover:text-[#DC2626] bg-white hover:bg-[#FEF2F2] border border-[#E2E8F0] hover:border-[#FCA5A5] transition shadow-subtle"
-              title="Clear active investigation data"
-            >
-              <Trash2 className="w-3.5 h-3.5" />
-            </button>
-          )}
-        </div>
+        )}
       </div>
     </header>
   );
 }
-

@@ -113,9 +113,9 @@ function inferAttackStage(event, index, total) {
     return { 
       name: 'Repeated Authentication Failures', 
       badge: 'INITIAL ACCESS', 
-      color: '#EF4444', 
-      bg: '#FEF2F2', 
-      border: '#FECACA',
+      color: '#E51B36', 
+      bg: '#FCE8EC', 
+      border: '#E51B36',
       stageType: 'auth_failure'
     };
   }
@@ -123,18 +123,18 @@ function inferAttackStage(event, index, total) {
     return { 
       name: 'Initial Suspicious Activity', 
       badge: 'INITIAL WARNING', 
-      color: '#EF4444', 
-      bg: '#FEF2F2', 
-      border: '#FECACA',
+      color: '#E51B36', 
+      bg: '#FCE8EC', 
+      border: '#E51B36',
       stageType: 'initial'
     };
   }
   return { 
     name: 'Latest Observed Activity', 
     badge: 'PIVOT STAGE', 
-    color: '#059669', 
-    bg: '#ECFDF5', 
-    border: '#A7F3D0',
+    color: '#16A34A', 
+    bg: '#F4F6F8', 
+    border: '#C7CDD3',
     stageType: 'general'
   };
 }
@@ -255,14 +255,14 @@ const AttackStepNode = ({ data, selected }) => {
     <div 
       className={`relative w-[280px] bg-white rounded-xl border-2 transition-all cursor-pointer select-none text-left shadow-sm ${
         selected || isCurrent
-          ? 'border-[#10B981] shadow-lg ring-2 ring-[#10B981]/20 -translate-y-1'
-          : 'border-[#E2E8F0] hover:border-[#94A3B8] hover:shadow-md'
+          ? 'border-[#16A34A] shadow-lg ring-2 ring-[#16A34A]/20 -translate-y-1'
+          : 'border-[#C7CDD3] hover:border-[#555E69] hover:shadow-md'
       }`}
     >
       <Handle 
         type="target" 
         position={Position.Left} 
-        className="w-3 h-3 !bg-[#10B981] !border-2 !border-white shadow-sm" 
+        className="w-3 h-3 !bg-[#555E69] !border-2 !border-white shadow-sm" 
       />
 
       <div 
@@ -281,10 +281,10 @@ const AttackStepNode = ({ data, selected }) => {
           </span>
         </div>
 
-        <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-[#475569]">
-          <Clock className="w-3 h-3 text-[#94A3B8]" />
+        <div className="flex items-center gap-1 text-[11px] font-mono font-semibold text-[#555E69]">
+          <Clock className="w-3 h-3 text-[#555E69]" />
           <span>{formatTimeDisplay(timestamp)}</span>
-          <span className="text-[9px] text-[#059669] bg-white px-1 rounded border border-[#CBD5E1]">
+          <span className="text-[9px] text-[#16A34A] bg-white px-1 rounded border border-[#C7CDD3]">
             {timeDelta}
           </span>
         </div>
@@ -292,45 +292,45 @@ const AttackStepNode = ({ data, selected }) => {
 
       <div className="p-3.5 space-y-2.5">
         <div className="flex items-start justify-between gap-2">
-          <div className="font-bold text-xs text-[#0F172A] leading-snug line-clamp-2">
+          <div className="font-bold text-xs text-[#17191D] leading-snug line-clamp-2">
             {action || 'Security Telemetry Event'}
           </div>
           <span 
             className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${
               isFail 
-                ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]' 
-                : 'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]'
+                ? 'bg-[#FCE8EC] text-[#E51B36] border border-[#E51B36]' 
+                : 'bg-[#F4F6F8] text-[#16A34A] border border-[#BBF7D0]'
             }`}
           >
             {status || 'LOGGED'}
           </span>
         </div>
 
-        <div className="space-y-1 text-[11px] font-mono text-[#475569] bg-[#F8FAFC] p-2 rounded-lg border border-[#E2E8F0]">
+        <div className="space-y-1 text-[11px] font-mono text-[#555E69] bg-[#F4F6F8] p-2 rounded-lg border border-[#C7CDD3]">
           {user && (
             <div className="flex items-center justify-between">
-              <span className="text-[#94A3B8] text-[10px]">User:</span>
-              <span className="font-semibold text-[#0F172A] truncate max-w-[170px]">{user}</span>
+              <span className="text-[#555E69] text-[10px]">User:</span>
+              <span className="font-semibold text-[#17191D] truncate max-w-[170px]">{user}</span>
             </div>
           )}
           {source_ip && (
             <div className="flex items-center justify-between">
-              <span className="text-[#94A3B8] text-[10px]">Observed IP:</span>
-              <span className="font-semibold text-[#0F172A]">{source_ip}</span>
+              <span className="text-[#555E69] text-[10px]">Observed IP:</span>
+              <span className="font-semibold text-[#17191D]">{source_ip}</span>
             </div>
           )}
           {(host || dest_host) && (
             <div className="flex items-center justify-between">
-              <span className="text-[#94A3B8] text-[10px]">Asset:</span>
-              <span className="font-semibold text-[#0F172A] truncate max-w-[170px]">
+              <span className="text-[#555E69] text-[10px]">Asset:</span>
+              <span className="font-semibold text-[#17191D] truncate max-w-[170px]">
                 {dest_host && dest_host !== host ? `${host || '?'} ➔ ${dest_host}` : (host || dest_host)}
               </span>
             </div>
           )}
         </div>
 
-        <div className="text-[10px] text-[#DC2626] bg-[#FEF2F2] border border-[#FECACA] p-1.5 rounded flex items-start gap-1.5 leading-tight">
-          <AlertTriangle className="w-3 h-3 text-[#DC2626] shrink-0 mt-0.5" />
+        <div className="text-[10px] text-[#E51B36] bg-[#FCE8EC] border border-[#E51B36] p-1.5 rounded flex items-start gap-1.5 leading-tight">
+          <AlertTriangle className="w-3 h-3 text-[#E51B36] shrink-0 mt-0.5" />
           <span className="line-clamp-2">{flagReason}</span>
         </div>
       </div>
@@ -338,7 +338,7 @@ const AttackStepNode = ({ data, selected }) => {
       <Handle 
         type="source" 
         position={Position.Right} 
-        className="w-3 h-3 !bg-[#10B981] !border-2 !border-white shadow-sm" 
+        className="w-3 h-3 !bg-[#555E69] !border-2 !border-white shadow-sm" 
       />
     </div>
   );
@@ -346,34 +346,34 @@ const AttackStepNode = ({ data, selected }) => {
 
 const EntityGraphNode = ({ data, selected }) => {
   const palette = {
-    user: { bg: '#EFF6FF', border: '#3B82F6', text: '#1D4ED8' },
-    host: { bg: '#F0FDF4', border: '#10B981', text: '#047857' },
-    source_ip: { bg: '#FEF2F2', border: '#EF4444', text: '#B91C1C' },
+    user: { bg: '#EFF6FF', border: '#3B82F6', text: '#17191D' },
+    host: { bg: '#F4F6F8', border: '#16A34A', text: '#16A34A' },
+    source_ip: { bg: '#FCE8EC', border: '#E51B36', text: '#B9162D' },
     dest_ip: { bg: '#FFF7ED', border: '#F97316', text: '#C2410C' },
     session: { bg: '#F5F3FF', border: '#8B5CF6', text: '#6D28D9' },
-    event: { bg: '#F8FAFC', border: '#64748B', text: '#334155' },
-    alert: { bg: '#FEF2F2', border: '#DC2626', text: '#991B1B' },
+    event: { bg: '#F4F6F8', border: '#555E69', text: '#334155' },
+    alert: { bg: '#FCE8EC', border: '#E51B36', text: '#B9162D' },
     case: { bg: '#ECFEFF', border: '#0891B2', text: '#0E7490' },
   };
   const colors = palette[data.entityType] || palette.event;
   return (
     <div
       className={`rounded-xl border-2 px-3 py-2 min-w-[165px] max-w-[220px] shadow-sm transition ${
-        selected ? 'ring-2 ring-[#1677C8]/30 shadow-md' : ''
+        selected ? 'ring-2 ring-[#E51B36]/30 shadow-md' : ''
       }`}
       style={{ backgroundColor: colors.bg, borderColor: colors.border }}
     >
-      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 !bg-[#64748B] !border-2 !border-white" />
+      <Handle type="target" position={Position.Left} className="w-2.5 h-2.5 !bg-[#555E69] !border-2 !border-white" />
       <div className="text-[9px] font-mono font-bold uppercase tracking-wider" style={{ color: colors.text }}>
         {data.entityType}
       </div>
-      <div className="text-xs font-bold text-[#0F172A] truncate">{data.label}</div>
+      <div className="text-xs font-bold text-[#17191D] truncate">{data.label}</div>
       {data.supportingCount > 0 && (
-        <div className="text-[10px] font-mono text-[#64748B] mt-0.5">
+        <div className="text-[10px] font-mono text-[#555E69] mt-0.5">
           {data.supportingCount} supporting event(s)
         </div>
       )}
-      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 !bg-[#64748B] !border-2 !border-white" />
+      <Handle type="source" position={Position.Right} className="w-2.5 h-2.5 !bg-[#555E69] !border-2 !border-white" />
     </div>
   );
 };
@@ -387,10 +387,10 @@ function FlowControlsHelper() {
     <div className="absolute top-3 right-3 z-10 flex items-center gap-2">
       <button
         onClick={() => fitView({ padding: 0.2, duration: 400 })}
-        className="px-2.5 py-1.5 bg-white/95 hover:bg-white text-xs font-semibold text-[#0F172A] rounded-lg border border-[#CBD5E1] shadow-sm flex items-center gap-1.5 transition"
+        className="px-2.5 py-1.5 bg-white/95 hover:bg-white text-xs font-semibold text-[#17191D] rounded-lg border border-[#C7CDD3] shadow-sm flex items-center gap-1.5 transition"
         title="Reset zoom and center graph"
       >
-        <Compass className="w-3.5 h-3.5 text-[#10B981]" />
+        <Compass className="w-3.5 h-3.5 text-[#16A34A]" />
         <span>Fit to View</span>
       </button>
     </div>
@@ -685,6 +685,7 @@ export default function TracebackGraph({
         }
 
         const isLateralHop = ev.dest_host && ev.dest_host !== ev.host;
+        const edgeStroke = isLateralHop ? '#555E69' : '#E51B36';
         edges.push({
           id: `edge-${sourceEv.id}-${ev.id}`,
           source: `node-${sourceEv.id}`,
@@ -697,25 +698,26 @@ export default function TracebackGraph({
             fontSize: 9, 
             fontFamily: 'monospace', 
             fontWeight: 600,
-            fill: '#0F172A'
+            fill: '#17191D'
           },
           labelBgStyle: { 
             fill: '#FFFFFF', 
-            fillOpacity: 0.95,
-            stroke: '#CBD5E1',
+            fillOpacity: 0.96,
+            stroke: '#C7CDD3',
             strokeWidth: 1,
             rx: 4,
             ry: 4
           },
           labelBgPadding: [4, 2],
-          animated: true,
+          animated: !isLateralHop,
           style: { 
-            stroke: ev.stage.color || '#10B981', 
-            strokeWidth: 2 
+            stroke: edgeStroke, 
+            strokeWidth: 2,
+            strokeDasharray: isLateralHop ? undefined : '6,4',
           },
           markerEnd: { 
             type: MarkerType.ArrowClosed, 
-            color: ev.stage.color || '#10B981',
+            color: edgeStroke,
             width: 14,
             height: 14
           }
@@ -748,13 +750,13 @@ export default function TracebackGraph({
       },
     }));
     const edgeColorMap = {
-      observed: '#1677C8',
-      correlated: '#8B5CF6',
-      inferred: '#D97706',
+      observed: '#555E69',
+      correlated: '#E51B36',
+      inferred: '#8C95A2',
     };
     const eEdges = (eg.edges || []).map((ed) => {
       const cls = ed.relationship_classification || 'observed';
-      const stroke = edgeColorMap[cls] || '#1677C8';
+      const stroke = edgeColorMap[cls] || '#555E69';
       return {
         id: ed.id,
         source: ed.source,
@@ -765,10 +767,10 @@ export default function TracebackGraph({
         style: {
           stroke,
           strokeWidth: 2,
-          strokeDasharray: cls === 'inferred' ? '6,4' : undefined,
+          strokeDasharray: cls === 'correlated' ? '6,4' : (cls === 'inferred' ? '3,4' : undefined),
         },
-        labelStyle: { fontSize: 9, fontFamily: 'monospace', fontWeight: 600, fill: '#0F172A' },
-        labelBgStyle: { fill: '#FFFFFF', fillOpacity: 0.92, stroke: '#CBD5E1', strokeWidth: 1, rx: 4, ry: 4 },
+        labelStyle: { fontSize: 9, fontFamily: 'monospace', fontWeight: 600, fill: '#17191D' },
+        labelBgStyle: { fill: '#FFFFFF', fillOpacity: 0.94, stroke: '#C7CDD3', strokeWidth: 1, rx: 4, ry: 4 },
         markerEnd: { type: MarkerType.ArrowClosed, color: stroke, width: 13, height: 13 },
       };
     });
@@ -944,12 +946,12 @@ export default function TracebackGraph({
   // ==========================================================================
   if (!alerts || alerts.length === 0) {
     return (
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-12 text-center text-[#64748B] shadow-sm max-w-2xl mx-auto my-8 space-y-4">
-        <div className="w-14 h-14 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center mx-auto text-[#10B981]">
+      <div className="bg-white border border-[#C7CDD3] rounded-2xl p-12 text-center text-[#555E69] shadow-sm max-w-2xl mx-auto my-8 space-y-4">
+        <div className="w-14 h-14 rounded-2xl bg-[#F4F6F8] border border-[#C7CDD3] flex items-center justify-center mx-auto text-[#16A34A]">
           <Network className="w-7 h-7" />
         </div>
-        <h3 className="text-lg font-bold text-[#0F172A]">No Correlated Alerts Available for Attack Reconstruction</h3>
-        <p className="text-xs text-[#64748B] max-w-md mx-auto leading-relaxed">
+        <h3 className="text-lg font-bold text-[#17191D]">No Correlated Alerts Available for Attack Reconstruction</h3>
+        <p className="text-xs text-[#555E69] max-w-md mx-auto leading-relaxed">
           The Attack Reconstruction Engine links correlated security events into chronological progression stages.
           Upload a telemetry log file or load the canonical demo scenario to begin.
         </p>
@@ -957,7 +959,7 @@ export default function TracebackGraph({
           {onOpenUpload && (
             <button
               onClick={onOpenUpload}
-              className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+              className="px-4 py-2 rounded-xl bg-[#E51B36] hover:bg-[#B9162D] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
             >
               <FileText className="w-4 h-4" />
               <span>Upload CSV Logs</span>
@@ -966,9 +968,9 @@ export default function TracebackGraph({
           {onLoadCanonical && (
             <button
               onClick={onLoadCanonical}
-              className="px-4 py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+              className="px-4 py-2 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
             >
-              <RefreshCw className="w-4 h-4 text-[#10B981]" />
+              <RefreshCw className="w-4 h-4 text-[#16A34A]" />
               <span>Load Canonical Demo</span>
             </button>
           )}
@@ -981,24 +983,24 @@ export default function TracebackGraph({
   // Render Main Attack Reconstruction View
   // ==========================================================================
   return (
-    <div className="space-y-4 font-sans text-[#0F172A]">
+    <div className="space-y-4 font-sans text-[#17191D]">
       {/* -------------------------------------------------------------------- */}
       {/* 1. Header & Controls Bar                                              */}
       {/* -------------------------------------------------------------------- */}
-      <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 lg:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 lg:p-5 shadow-sm flex flex-col lg:flex-row lg:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] flex items-center justify-center text-[#10B981]">
+            <div className="w-8 h-8 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] flex items-center justify-center text-[#16A34A]">
               <Network className="w-4 h-4" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#0F172A] flex items-center gap-2">
+              <h2 className="text-base font-bold text-[#17191D] flex items-center gap-2">
                 <span>Incident Attack Reconstruction</span>
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] font-semibold">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3] font-semibold">
                   Evidence-Linked
                 </span>
               </h2>
-              <p className="text-xs text-[#64748B]">
+              <p className="text-xs text-[#555E69]">
                 Follow the key events linked to this incident, from the initial warning to the related systems.
               </p>
             </div>
@@ -1007,8 +1009,8 @@ export default function TracebackGraph({
 
         {/* Top Controls: Alert Selector & Actions */}
         <div className="flex flex-wrap items-center gap-2.5">
-          <div className="flex items-center gap-1.5 bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-2.5 py-1.5 shadow-sm">
-            <span className="text-[11px] font-medium text-[#64748B] whitespace-nowrap">Incident:</span>
+          <div className="flex items-center gap-1.5 bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl px-2.5 py-1.5 shadow-sm">
+            <span className="text-[11px] font-medium text-[#555E69] whitespace-nowrap">Incident:</span>
             <select
               value={activeAlertId}
               onChange={(e) => {
@@ -1016,7 +1018,7 @@ export default function TracebackGraph({
                 const found = alerts?.find(a => a.id === e.target.value);
                 if (found && onSelectAlert) onSelectAlert(found);
               }}
-              className="bg-white border border-[#CBD5E1] rounded-lg px-2.5 py-1 text-xs text-[#0F172A] font-medium focus:outline-none focus:border-[#10B981] shadow-sm max-w-[240px] truncate"
+              className="bg-white border border-[#C7CDD3] rounded-lg px-2.5 py-1 text-xs text-[#17191D] font-medium focus:outline-none focus:border-[#16A34A] shadow-sm max-w-[240px] truncate"
             >
               {alerts?.map(a => (
                 <option key={a.id} value={a.id}>
@@ -1029,20 +1031,20 @@ export default function TracebackGraph({
           <button
             onClick={handleExportTracebackPdf}
             disabled={exportingPdf}
-            className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
+            className="px-3 py-1.5 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
             title="Export forensic investigation as a PDF"
           >
-            <Download className="w-3.5 h-3.5 text-[#10B981]" />
+            <Download className="w-3.5 h-3.5 text-[#16A34A]" />
             <span>{exportingPdf ? 'Exporting...' : 'Export PDF'}</span>
           </button>
 
           {onNavigateTab && (
             <button
               onClick={() => onNavigateTab('timeline')}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
               title="Open Investigation Timeline"
             >
-              <Clock className="w-3.5 h-3.5 text-[#059669]" />
+              <Clock className="w-3.5 h-3.5 text-[#16A34A]" />
               <span>Timeline</span>
             </button>
           )}
@@ -1050,7 +1052,7 @@ export default function TracebackGraph({
           {onNavigateTab && (
             <button
               onClick={() => onNavigateTab('scatter')}
-              className="px-3 py-1.5 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+              className="px-3 py-1.5 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
               title="Open full Log Explorer"
             >
               <ExternalLink className="w-3.5 h-3.5 text-[#0284C7]" />
@@ -1064,53 +1066,53 @@ export default function TracebackGraph({
       {/* 2. Compact Incident Summary Banner                                   */}
       {/* -------------------------------------------------------------------- */}
       {currentAlert && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm space-y-3">
+        <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm space-y-3">
           <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 text-xs">
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Risk Rating</span>
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Risk Rating</span>
               <div className="flex items-center gap-1.5">
                 <span className={`w-2 h-2 rounded-full ${
-                  currentAlert.severity === 'Critical' ? 'bg-[#EF4444]' :
+                  currentAlert.severity === 'Critical' ? 'bg-[#E51B36]' :
                   currentAlert.severity === 'High' ? 'bg-[#F59E0B]' :
-                  currentAlert.severity === 'Medium' ? 'bg-[#0284C7]' : 'bg-[#10B981]'
+                  currentAlert.severity === 'Medium' ? 'bg-[#0284C7]' : 'bg-[#555E69]'
                 }`} />
-                <span className="font-bold text-[#0F172A]">{currentAlert.severity || 'High'}</span>
-                <span className="text-[10px] font-mono text-[#64748B]">({currentAlert.risk_score || 85}/100)</span>
+                <span className="font-bold text-[#17191D]">{currentAlert.severity || 'High'}</span>
+                <span className="text-[10px] font-mono text-[#555E69]">({currentAlert.risk_score || 85}/100)</span>
               </div>
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Affected Account</span>
-              <span className="font-mono font-bold text-[#0F172A]">{currentAlert.primary_user || 'Not recorded'}</span>
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Affected Account</span>
+              <span className="font-mono font-bold text-[#17191D]">{currentAlert.primary_user || 'Not recorded'}</span>
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Observed Source IP</span>
-              <span className="font-mono font-bold text-[#DC2626]">{currentAlert.primary_ip || 'Not recorded'}</span>
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Observed Source IP</span>
+              <span className="font-mono font-bold text-[#E51B36]">{currentAlert.primary_ip || 'Not recorded'}</span>
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Initial Login Host</span>
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Initial Login Host</span>
               <span className="font-mono font-bold text-[#0284C7]">{currentAlert.primary_host || 'Not recorded'}</span>
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Correlated Events</span>
-              <span className="font-mono font-bold text-[#059669]">
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Correlated Events</span>
+              <span className="font-mono font-bold text-[#16A34A]">
                 {reconstructedEvents.length} Events ({attackStages.length} Stages)
               </span>
             </div>
 
             <div className="space-y-0.5">
-              <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Time Window (UTC)</span>
-              <span className="font-mono text-[11px] text-[#475569] block truncate" title={`${formatTimeDisplay(currentAlert.first_seen)} ➔ ${formatTimeDisplay(currentAlert.last_seen)} (All correlation & off-hours rules evaluated in UTC)`}>
+              <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Time Window (UTC)</span>
+              <span className="font-mono text-[11px] text-[#555E69] block truncate" title={`${formatTimeDisplay(currentAlert.first_seen)} ➔ ${formatTimeDisplay(currentAlert.last_seen)} (All correlation & off-hours rules evaluated in UTC)`}>
                 {formatTimeDisplay(currentAlert.first_seen)} ➔ {formatTimeDisplay(currentAlert.last_seen)}
               </span>
             </div>
           </div>
 
           {/* Expandable Technical Details Button */}
-          <div className="pt-2 border-t border-[#F1F5F9] flex items-center justify-between text-xs">
+          <div className="pt-2 border-t border-[#F4F6F8] flex items-center justify-between text-xs">
             <button
               onClick={() => setShowSummaryDetails(!showSummaryDetails)}
               className="text-[11px] font-medium text-[#0284C7] hover:underline flex items-center gap-1"
@@ -1119,28 +1121,28 @@ export default function TracebackGraph({
               <span>{showSummaryDetails ? 'Hide technical metadata' : 'Show technical metadata (Targeted hosts, criteria & detection rules)'}</span>
             </button>
 
-            <span className="text-[10px] text-[#94A3B8] font-mono">
+            <span className="text-[10px] text-[#555E69] font-mono">
               Alert: {currentAlert.id}
             </span>
           </div>
 
           {/* Collapsible Metadata Content */}
           {showSummaryDetails && (
-            <div className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl p-3 text-xs space-y-2">
+            <div className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl p-3 text-xs space-y-2">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
                 <div>
-                  <span className="text-[#64748B] font-semibold block">Targeted Endpoints / Hosts:</span>
-                  <span className="font-mono text-[#0F172A]">
+                  <span className="text-[#555E69] font-semibold block">Targeted Endpoints / Hosts:</span>
+                  <span className="font-mono text-[#17191D]">
                     {currentAlert.targeted_hosts?.length > 0 ? currentAlert.targeted_hosts.join(', ') : 'None outside primary host'}
                   </span>
                 </div>
                 <div>
-                  <span className="text-[#64748B] font-semibold block">Correlation Criteria:</span>
-                  <span className="font-mono text-[#0F172A]">{currentAlert.why_correlated || 'Multi-stage threshold link'}</span>
+                  <span className="text-[#555E69] font-semibold block">Correlation Criteria:</span>
+                  <span className="font-mono text-[#17191D]">{currentAlert.why_correlated || 'Multi-stage threshold link'}</span>
                 </div>
               </div>
               <div className="text-[11px]">
-                <span className="text-[#64748B] font-semibold block">Detection Summary:</span>
+                <span className="text-[#555E69] font-semibold block">Detection Summary:</span>
                 <p className="text-[#334155] mt-0.5 leading-relaxed">{currentAlert.what_happened}</p>
               </div>
             </div>
@@ -1151,19 +1153,19 @@ export default function TracebackGraph({
       {/* -------------------------------------------------------------------- */}
       {/* 3. Navigation View Switcher (Tabs)                                   */}
       {/* -------------------------------------------------------------------- */}
-      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#E2E8F0] pb-2">
+      <div className="flex flex-wrap items-center gap-1.5 border-b border-[#C7CDD3] pb-2">
         <button
           onClick={() => setActiveTab('stages')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'stages'
-              ? 'bg-[#10B981] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <GitCommit className="w-3.5 h-3.5" />
           <span>Key Attack Stages</span>
           <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-            activeTab === 'stages' ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#64748B]'
+            activeTab === 'stages' ? 'bg-white/20 text-white' : 'bg-[#F4F6F8] text-[#555E69]'
           }`}>
             {attackStages.length}
           </span>
@@ -1173,8 +1175,8 @@ export default function TracebackGraph({
           onClick={() => setActiveTab('flowchart')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'flowchart'
-              ? 'bg-[#10B981] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <Network className="w-3.5 h-3.5" />
@@ -1188,15 +1190,15 @@ export default function TracebackGraph({
           }}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'entity_graph'
-              ? 'bg-[#1677C8] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <Layers className="w-3.5 h-3.5" />
           <span>Entity Graph</span>
           {entityFlowNodes.length > 0 && (
             <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'entity_graph' ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#64748B]'
+              activeTab === 'entity_graph' ? 'bg-white/20 text-white' : 'bg-[#F4F6F8] text-[#555E69]'
             }`}>
               {entityFlowNodes.length}
             </span>
@@ -1207,15 +1209,15 @@ export default function TracebackGraph({
           onClick={() => setActiveTab('evidence')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'evidence'
-              ? 'bg-[#10B981] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <Shield className="w-3.5 h-3.5" />
           <span>Evidence Investigation</span>
           {selectedEvent && (
             <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-              activeTab === 'evidence' ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#64748B]'
+              activeTab === 'evidence' ? 'bg-white/20 text-white' : 'bg-[#F4F6F8] text-[#555E69]'
             }`}>
               #{selectedEvent.stepNumber}
             </span>
@@ -1226,14 +1228,14 @@ export default function TracebackGraph({
           onClick={() => setActiveTab('timeline')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'timeline'
-              ? 'bg-[#10B981] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <Clock className="w-3.5 h-3.5" />
           <span>Interactive Timeline</span>
           <span className={`text-[10px] px-1.5 py-0.2 rounded-full font-mono ${
-            activeTab === 'timeline' ? 'bg-white/20 text-white' : 'bg-[#F1F5F9] text-[#64748B]'
+            activeTab === 'timeline' ? 'bg-white/20 text-white' : 'bg-[#F4F6F8] text-[#555E69]'
           }`}>
             {reconstructedEvents.length}
           </span>
@@ -1243,8 +1245,8 @@ export default function TracebackGraph({
           onClick={() => setActiveTab('summary')}
           className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 transition ${
             activeTab === 'summary'
-              ? 'bg-[#10B981] text-white shadow-sm'
-              : 'bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0]'
+              ? 'bg-[#E51B36] text-white shadow-sm'
+              : 'bg-white text-[#555E69] hover:text-[#2D353F] border border-[#C7CDD3]'
           }`}
         >
           <FileText className="w-3.5 h-3.5" />
@@ -1254,10 +1256,10 @@ export default function TracebackGraph({
         {onNavigateTab && (
           <button
             onClick={() => onNavigateTab('mitre')}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0] transition ml-auto"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-[#555E69] hover:text-[#17191D] border border-[#C7CDD3] transition ml-auto"
             title="View MITRE ATT&CK Mapping"
           >
-            <ShieldAlert className="w-3.5 h-3.5 text-[#DC2626]" />
+            <ShieldAlert className="w-3.5 h-3.5 text-[#E51B36]" />
             <span>MITRE ATT&CK</span>
           </button>
         )}
@@ -1265,7 +1267,7 @@ export default function TracebackGraph({
         {onNavigateTab && (
           <button
             onClick={() => onNavigateTab('cases')}
-            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-[#64748B] hover:text-[#0F172A] border border-[#E2E8F0] transition"
+            className="px-3.5 py-1.5 rounded-xl text-xs font-semibold flex items-center gap-1.5 bg-white text-[#555E69] hover:text-[#17191D] border border-[#C7CDD3] transition"
             title="Open Case Management"
           >
             <CheckSquare className="w-3.5 h-3.5 text-[#0284C7]" />
@@ -1281,17 +1283,17 @@ export default function TracebackGraph({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
           {/* Left 2 Cols: Readable Stage Progression Path */}
           <div className="lg:col-span-2 space-y-3">
-            <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0] mb-3">
+            <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm">
+              <div className="flex items-center justify-between pb-3 border-b border-[#C7CDD3] mb-3">
                 <div>
-                  <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                  <h3 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">
                     Key Attack Stages Progression ({attackStages.length} Phases)
                   </h3>
-                  <p className="text-[11px] text-[#64748B]">
+                  <p className="text-[11px] text-[#555E69]">
                     Chronological progression from initial telemetry anomaly to internal traversal. Select a stage to inspect details.
                   </p>
                 </div>
-                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+                <span className="text-[10px] font-mono font-semibold px-2 py-0.5 rounded bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3]">
                   Chronological
                 </span>
               </div>
@@ -1314,8 +1316,8 @@ export default function TracebackGraph({
                         }}
                         className={`p-3.5 rounded-xl border-2 cursor-pointer transition-all ${
                           isSelected
-                            ? 'border-[#10B981] bg-[#F0FDF4] shadow-md ring-1 ring-[#10B981]/20'
-                            : 'border-[#E2E8F0] bg-white hover:border-[#CBD5E1] hover:shadow-sm'
+                            ? 'border-[#16A34A] bg-[#F4F6F8] shadow-md ring-1 ring-[#16A34A]/20'
+                            : 'border-[#C7CDD3] bg-white hover:border-[#C7CDD3] hover:shadow-sm'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
@@ -1326,7 +1328,7 @@ export default function TracebackGraph({
                             >
                               Stage {stage.stageNumber}
                             </span>
-                            <span className="font-bold text-sm text-[#0F172A]">
+                            <span className="font-bold text-sm text-[#17191D]">
                               {stage.label}
                             </span>
                             <span 
@@ -1337,10 +1339,10 @@ export default function TracebackGraph({
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 text-xs font-mono text-[#64748B]">
-                            <Clock className="w-3.5 h-3.5 text-[#94A3B8]" />
+                          <div className="flex items-center gap-2 text-xs font-mono text-[#555E69]">
+                            <Clock className="w-3.5 h-3.5 text-[#555E69]" />
                             <span>{stage.timeRange}</span>
-                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-[#CBD5E1] text-[#0F172A]">
+                            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-white border border-[#C7CDD3] text-[#17191D]">
                               {stage.events.length} {stage.events.length === 1 ? 'event' : 'events'}
                             </span>
                           </div>
@@ -1352,13 +1354,13 @@ export default function TracebackGraph({
                         </p>
 
                         {/* Stage Supporting Metrics Bar */}
-                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#E2E8F0]/70 text-[11px] font-mono text-[#64748B]">
+                        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#C7CDD3]/70 text-[11px] font-mono text-[#555E69]">
                           <div className="flex items-center gap-3">
                             {stage.primaryUser && (
-                              <span>User: <strong className="text-[#0F172A]">{stage.primaryUser}</strong></span>
+                              <span>User: <strong className="text-[#17191D]">{stage.primaryUser}</strong></span>
                             )}
                             {stage.primaryHost && (
-                              <span>Host: <strong className="text-[#0F172A]">{stage.primaryHost}</strong></span>
+                              <span>Host: <strong className="text-[#17191D]">{stage.primaryHost}</strong></span>
                             )}
                             {stage.destHost && (
                               <span>Target: <strong className="text-[#8B5CF6]">{stage.destHost}</strong></span>
@@ -1368,9 +1370,9 @@ export default function TracebackGraph({
                           <div className="flex items-center gap-2">
                             <span>Peak Severity:</span>
                             <span className={`font-bold px-1.5 py-0.2 rounded text-[10px] ${
-                              stage.highestSeverity >= 7 ? 'bg-[#FEF2F2] text-[#DC2626] border border-[#FECACA]' :
+                              stage.highestSeverity >= 7 ? 'bg-[#FCE8EC] text-[#E51B36] border border-[#E51B36]' :
                               stage.highestSeverity >= 4 ? 'bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]' :
-                              'bg-[#F0FDF4] text-[#16A34A] border border-[#BBF7D0]'
+                              'bg-[#F4F6F8] text-[#16A34A] border border-[#BBF7D0]'
                             }`}>
                               {stage.highestSeverity.toFixed(1)} / 10.0
                             </span>
@@ -1380,8 +1382,8 @@ export default function TracebackGraph({
 
                       {/* Visual Connector to Next Stage */}
                       {!isLast && (
-                        <div className="flex items-center justify-center my-1 text-[#94A3B8]">
-                          <div className="w-0.5 h-3 bg-[#CBD5E1]" />
+                        <div className="flex items-center justify-center my-1 text-[#555E69]">
+                          <div className="w-0.5 h-3 bg-[#C7CDD3]" />
                         </div>
                       )}
                     </div>
@@ -1392,17 +1394,17 @@ export default function TracebackGraph({
           </div>
 
           {/* Right Col: Simplified Selected Activity Inspection Card */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-4">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm flex flex-col justify-between space-y-4">
             <div className="space-y-3">
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#C7CDD3]">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#10B981]" />
-                  <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">
+                  <Shield className="w-4 h-4 text-[#16A34A]" />
+                  <h3 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">
                     Selected Activity
                   </h3>
                 </div>
                 {activeStage && (
-                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#F1F5F9] text-[#0F172A] border border-[#E2E8F0]">
+                  <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3]">
                     Stage {activeStage.stageNumber} of {attackStages.length}
                   </span>
                 )}
@@ -1412,32 +1414,32 @@ export default function TracebackGraph({
                 <div className="space-y-3 text-xs">
                   {/* Stage Name & Timing */}
                   <div>
-                    <span className="text-[10px] font-mono text-[#64748B] uppercase block font-semibold">Stage Name</span>
-                    <span className="font-bold text-sm text-[#0F172A] block leading-snug">
+                    <span className="text-[10px] font-mono text-[#555E69] uppercase block font-semibold">Stage Name</span>
+                    <span className="font-bold text-sm text-[#17191D] block leading-snug">
                       {activeStage.label}
                     </span>
-                    <span className="text-[11px] font-mono text-[#64748B]">
+                    <span className="text-[11px] font-mono text-[#555E69]">
                       Time Window: {activeStage.timeRange}
                     </span>
                   </div>
 
                   {/* Quick Entities Grid */}
-                  <div className="grid grid-cols-2 gap-2 bg-[#F8FAFC] p-2.5 rounded-xl border border-[#E2E8F0] text-[11px] font-mono">
+                  <div className="grid grid-cols-2 gap-2 bg-[#F4F6F8] p-2.5 rounded-xl border border-[#C7CDD3] text-[11px] font-mono">
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">Category</span>
-                      <span className="font-semibold text-[#0F172A]">{activeStage.category}</span>
+                      <span className="text-[9px] text-[#555E69] block">Category</span>
+                      <span className="font-semibold text-[#17191D]">{activeStage.category}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">Observed Severity</span>
-                      <span className="font-bold text-[#DC2626]">{activeStage.highestSeverity.toFixed(1)} / 10.0</span>
+                      <span className="text-[9px] text-[#555E69] block">Observed Severity</span>
+                      <span className="font-bold text-[#E51B36]">{activeStage.highestSeverity.toFixed(1)} / 10.0</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">User Identity</span>
-                      <span className="font-semibold text-[#0F172A] truncate block">{activeStage.primaryUser || 'N/A'}</span>
+                      <span className="text-[9px] text-[#555E69] block">User Identity</span>
+                      <span className="font-semibold text-[#17191D] truncate block">{activeStage.primaryUser || 'N/A'}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">Endpoint Host</span>
-                      <span className="font-semibold text-[#0F172A] truncate block">{activeStage.primaryHost || 'N/A'}</span>
+                      <span className="text-[9px] text-[#555E69] block">Endpoint Host</span>
+                      <span className="font-semibold text-[#17191D] truncate block">{activeStage.primaryHost || 'N/A'}</span>
                     </div>
                   </div>
 
@@ -1453,7 +1455,7 @@ export default function TracebackGraph({
                   </div>
 
                   {/* Recommended Check */}
-                  <div className="bg-[#F0FDF4] border border-[#BBF7D0] p-3 rounded-xl text-xs">
+                  <div className="bg-[#F4F6F8] border border-[#BBF7D0] p-3 rounded-xl text-xs">
                     <span className="font-bold text-[#16A34A] uppercase text-[10px] flex items-center gap-1 mb-1">
                       <CheckCircle2 className="w-3.5 h-3.5" />
                       Next Recommended Check:
@@ -1465,10 +1467,10 @@ export default function TracebackGraph({
 
                   {/* Supporting Evidence IDs */}
                   <div>
-                    <span className="text-[10px] font-mono text-[#64748B] uppercase block font-semibold mb-1">
+                    <span className="text-[10px] font-mono text-[#555E69] uppercase block font-semibold mb-1">
                       Supporting Evidence ({activeStage.events.length} Events):
                     </span>
-                    <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg">
+                    <div className="flex flex-wrap gap-1.5 max-h-24 overflow-y-auto p-1 bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg">
                       {activeStage.events.map((ev) => {
                         const isEvSelected = ev.id === selectedEventId;
                         return (
@@ -1477,8 +1479,8 @@ export default function TracebackGraph({
                             onClick={() => setSelectedEventId(ev.id)}
                             className={`px-2 py-0.5 rounded text-[10px] font-mono font-semibold transition ${
                               isEvSelected
-                                ? 'bg-[#10B981] text-white'
-                                : 'bg-white text-[#475569] border border-[#CBD5E1] hover:border-[#10B981]'
+                                ? 'bg-[#E51B36] text-white'
+                                : 'bg-white text-[#555E69] border border-[#C7CDD3] hover:border-[#16A34A]'
                             }`}
                           >
                             {ev.id}
@@ -1501,29 +1503,29 @@ export default function TracebackGraph({
 
                   {/* Technical Details Area */}
                   {showTechnicalDetails && selectedEvent && (
-                    <div className="space-y-2 pt-2 border-t border-[#E2E8F0] text-[11px]">
+                    <div className="space-y-2 pt-2 border-t border-[#C7CDD3] text-[11px]">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-[#64748B]">Raw Log Record:</span>
+                        <span className="font-semibold text-[#555E69]">Raw Log Record:</span>
                         <button
                           onClick={() => {
                             navigator.clipboard.writeText(selectedEvent.raw_log || JSON.stringify(selectedEvent, null, 2));
                             setCopiedRawLog(true);
                             setTimeout(() => setCopiedRawLog(false), 2000);
                           }}
-                          className="px-1.5 py-0.5 rounded bg-[#F1F5F9] text-[10px] text-[#475569] flex items-center gap-1"
+                          className="px-1.5 py-0.5 rounded bg-[#F4F6F8] text-[10px] text-[#555E69] flex items-center gap-1"
                         >
-                          {copiedRawLog ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
+                          {copiedRawLog ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3" />}
                           <span>{copiedRawLog ? 'Copied' : 'Copy'}</span>
                         </button>
                       </div>
-                      <div className="p-2.5 rounded-lg bg-[#0F172A] text-[#E2E8F0] font-mono text-[10px] overflow-x-auto max-h-32 leading-relaxed">
+                      <div className="p-2.5 rounded-lg bg-[#FFFFFF] border border-[#C7CDD3] text-[#46515C] font-mono text-[10px] overflow-x-auto max-h-32 leading-relaxed shadow-inner">
                         {selectedEvent.raw_log || JSON.stringify(selectedEvent, null, 2)}
                       </div>
                     </div>
                   )}
                 </div>
               ) : (
-                <div className="py-12 text-center text-xs text-[#94A3B8]">
+                <div className="py-12 text-center text-xs text-[#555E69]">
                   Select an attack stage on the left to inspect activity.
                 </div>
               )}
@@ -1531,10 +1533,10 @@ export default function TracebackGraph({
 
             {/* Bottom Actions */}
             {selectedEvent && (
-              <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+              <div className="pt-3 border-t border-[#C7CDD3] space-y-2">
                 <button
                   onClick={() => setActiveTab('evidence')}
-                  className="w-full py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition"
+                  className="w-full py-2 rounded-xl bg-[#E51B36] hover:bg-[#B9162D] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Inspect Full Evidence Dossier</span>
@@ -1543,7 +1545,7 @@ export default function TracebackGraph({
                 {onInspectEvent && (
                   <button
                     onClick={() => onInspectEvent(selectedEvent, { returnToAlert: currentAlert })}
-                    className="w-full py-2 rounded-xl bg-white border border-[#E2E8F0] hover:bg-[#F8FAFC] text-[#0F172A] text-xs font-semibold flex items-center justify-center gap-1.5 transition"
+                    className="w-full py-2 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center justify-center gap-1.5 transition"
                   >
                     <ExternalLink className="w-3.5 h-3.5 text-[#0284C7]" />
                     <span>Evidence Inspector Tab</span>
@@ -1560,12 +1562,12 @@ export default function TracebackGraph({
       {/* -------------------------------------------------------------------- */}
       {activeTab === 'flowchart' && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div className="lg:col-span-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl h-[560px] relative overflow-hidden shadow-sm">
+          <div className="lg:col-span-3 bg-[#F4F6F8] border border-[#C7CDD3] rounded-2xl h-[560px] relative overflow-hidden shadow-sm">
             {flowNodes.length === 0 && (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-white/80 backdrop-blur-sm z-10">
-                <AlertCircle className="w-8 h-8 text-[#94A3B8] mb-2" />
-                <h4 className="text-sm font-bold text-[#0F172A]">Insufficient Correlated Evidence</h4>
-                <p className="text-xs text-[#64748B] max-w-sm mt-1">
+                <AlertCircle className="w-8 h-8 text-[#555E69] mb-2" />
+                <h4 className="text-sm font-bold text-[#17191D]">Insufficient Correlated Evidence</h4>
+                <p className="text-xs text-[#555E69] max-w-sm mt-1">
                   No verified supporting events are currently associated with this alert. The platform will never fabricate entities or relationships.
                 </p>
               </div>
@@ -1584,38 +1586,38 @@ export default function TracebackGraph({
                 minZoom={0.25}
                 maxZoom={1.5}
               >
-                <Background color="#CBD5E1" gap={20} size={1.2} />
-                <Controls className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm" />
+                <Background color="#C7CDD3" gap={20} size={1.2} />
+                <Controls className="bg-white border border-[#C7CDD3] rounded-lg shadow-sm" />
                 <FlowControlsHelper />
                 <MiniMap 
-                  nodeColor={(n) => n.data?.stage?.color || '#10B981'}
+                  nodeColor={(n) => n.data?.stage?.color || '#16A34A'}
                   maskColor="rgba(248, 250, 252, 0.7)"
-                  className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm"
+                  className="bg-white border border-[#C7CDD3] rounded-lg shadow-sm"
                 />
               </ReactFlow>
             </ReactFlowProvider>
 
-            <div className="absolute bottom-3 left-3 bg-white/95 border border-[#E2E8F0] px-3.5 py-2 rounded-xl text-[11px] text-[#64748B] shadow-sm backdrop-blur-sm flex items-center gap-3">
-              <span className="font-semibold text-[#0F172A] flex items-center gap-1">
-                <Info className="w-3.5 h-3.5 text-[#10B981]" />
+            <div className="absolute bottom-3 left-3 bg-white/95 border border-[#C7CDD3] px-3.5 py-2 rounded-xl text-[11px] text-[#555E69] shadow-sm backdrop-blur-sm flex items-center gap-3">
+              <span className="font-semibold text-[#17191D] flex items-center gap-1">
+                <Info className="w-3.5 h-3.5 text-[#16A34A]" />
                 Relationship Graph:
               </span>
               <span>Click any node to inspect attributes</span>
-              <span className="text-[#CBD5E1]">•</span>
+              <span className="text-[#C7CDD3]">•</span>
               <span>Drag canvas to pan / Scroll to zoom</span>
             </div>
           </div>
 
           {/* Right Quick Inspection Panel */}
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm flex flex-col justify-between">
             <div className="space-y-3">
-              <div className="flex items-center justify-between pb-3 border-b border-[#E2E8F0]">
+              <div className="flex items-center justify-between pb-3 border-b border-[#C7CDD3]">
                 <div className="flex items-center gap-2">
-                  <Shield className="w-4 h-4 text-[#10B981]" />
-                  <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Step Inspection</h3>
+                  <Shield className="w-4 h-4 text-[#16A34A]" />
+                  <h3 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">Step Inspection</h3>
                 </div>
                 {selectedEvent && (
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#0F172A] font-bold border border-[#E2E8F0]">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F4F6F8] text-[#17191D] font-bold border border-[#C7CDD3]">
                     #{selectedEvent.stepNumber} of {reconstructedEvents.length}
                   </span>
                 )}
@@ -1624,7 +1626,7 @@ export default function TracebackGraph({
               {selectedEvent ? (
                 <div className="space-y-3 text-xs">
                   <div>
-                    <span className="text-[10px] font-mono text-[#64748B] uppercase block font-semibold mb-1">Attack Stage</span>
+                    <span className="text-[10px] font-mono text-[#555E69] uppercase block font-semibold mb-1">Attack Stage</span>
                     <span 
                       className="inline-block px-2 py-0.5 rounded text-[10px] font-bold uppercase"
                       style={{ 
@@ -1638,35 +1640,35 @@ export default function TracebackGraph({
                   </div>
 
                   <div>
-                    <span className="text-[10px] font-mono text-[#64748B] uppercase block font-semibold">Action / Event</span>
-                    <span className="font-bold text-[#0F172A] text-xs block leading-snug">
+                    <span className="text-[10px] font-mono text-[#555E69] uppercase block font-semibold">Action / Event</span>
+                    <span className="font-bold text-[#17191D] text-xs block leading-snug">
                       {selectedEvent.action || selectedEvent.event_type || 'Security Event'}
                     </span>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 bg-[#F8FAFC] p-2.5 rounded-xl border border-[#E2E8F0] text-[11px] font-mono">
+                  <div className="grid grid-cols-2 gap-2 bg-[#F4F6F8] p-2.5 rounded-xl border border-[#C7CDD3] text-[11px] font-mono">
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">Recorded Time</span>
-                      <span className="font-semibold text-[#0F172A]">{formatTimeDisplay(selectedEvent.timestamp)}</span>
+                      <span className="text-[9px] text-[#555E69] block">Recorded Time</span>
+                      <span className="font-semibold text-[#17191D]">{formatTimeDisplay(selectedEvent.timestamp)}</span>
                     </div>
                     <div>
-                      <span className="text-[9px] text-[#64748B] block">Incident Offset</span>
-                      <span className="font-bold text-[#059669]">{selectedEvent.timeDelta}</span>
+                      <span className="text-[9px] text-[#555E69] block">Incident Offset</span>
+                      <span className="font-bold text-[#16A34A]">{selectedEvent.timeDelta}</span>
                     </div>
                   </div>
 
-                  <div className="bg-[#FEF2F2] border border-[#FECACA] p-2.5 rounded-xl">
-                    <span className="text-[10px] font-bold text-[#DC2626] uppercase flex items-center gap-1 mb-0.5">
+                  <div className="bg-[#FCE8EC] border border-[#E51B36] p-2.5 rounded-xl">
+                    <span className="text-[10px] font-bold text-[#E51B36] uppercase flex items-center gap-1 mb-0.5">
                       <AlertTriangle className="w-3 h-3" />
                       Why Flagged:
                     </span>
-                    <p className="text-[11px] text-[#991B1B] leading-snug">
+                    <p className="text-[11px] text-[#B9162D] leading-snug">
                       {selectedEvent.flagReason}
                     </p>
                   </div>
 
-                  <div className="bg-[#ECFDF5] border border-[#A7F3D0] p-2.5 rounded-xl">
-                    <span className="text-[10px] font-bold text-[#059669] uppercase flex items-center gap-1 mb-0.5">
+                  <div className="bg-[#F4F6F8] border border-[#C7CDD3] p-2.5 rounded-xl">
+                    <span className="text-[10px] font-bold text-[#16A34A] uppercase flex items-center gap-1 mb-0.5">
                       <CheckCircle2 className="w-3 h-3" />
                       Correlation Connection:
                     </span>
@@ -1676,17 +1678,17 @@ export default function TracebackGraph({
                   </div>
                 </div>
               ) : (
-                <div className="py-12 text-center text-xs text-[#94A3B8]">
+                <div className="py-12 text-center text-xs text-[#555E69]">
                   Click any step in the flowchart to view evidence breakdown.
                 </div>
               )}
             </div>
 
             {selectedEvent && (
-              <div className="pt-3 border-t border-[#E2E8F0] space-y-2">
+              <div className="pt-3 border-t border-[#C7CDD3] space-y-2">
                 <button
                   onClick={() => setActiveTab('evidence')}
-                  className="w-full py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition"
+                  className="w-full py-2 rounded-xl bg-[#E51B36] hover:bg-[#B9162D] text-white text-xs font-semibold flex items-center justify-center gap-1.5 shadow-sm transition"
                 >
                   <Eye className="w-3.5 h-3.5" />
                   <span>Inspect Evidence & Raw Log</span>
@@ -1702,12 +1704,12 @@ export default function TracebackGraph({
       {/* -------------------------------------------------------------------- */}
       {activeTab === 'entity_graph' && (
         <div className="grid grid-cols-1 lg:grid-cols-4 gap-4">
-          <div className="lg:col-span-3 bg-[#F8FAFC] border border-[#E2E8F0] rounded-2xl h-[580px] relative overflow-hidden shadow-sm">
+          <div className="lg:col-span-3 bg-[#F4F6F8] border border-[#C7CDD3] rounded-2xl h-[580px] relative overflow-hidden shadow-sm">
             {entityFlowNodes.length === 0 ? (
               <div className="absolute inset-0 flex flex-col items-center justify-center text-center p-6 bg-white/80 z-10">
-                <AlertCircle className="w-8 h-8 text-[#94A3B8] mb-2" />
-                <h4 className="text-sm font-bold text-[#0F172A]">Entity Graph Unavailable</h4>
-                <p className="text-xs text-[#64748B] max-w-sm mt-1">
+                <AlertCircle className="w-8 h-8 text-[#555E69] mb-2" />
+                <h4 className="text-sm font-bold text-[#17191D]">Entity Graph Unavailable</h4>
+                <p className="text-xs text-[#555E69] max-w-sm mt-1">
                   Select an alert with verified telemetry events to inspect entity relationships.
                 </p>
               </div>
@@ -1723,38 +1725,38 @@ export default function TracebackGraph({
                   minZoom={0.2}
                   maxZoom={1.6}
                 >
-                  <Background color="#CBD5E1" gap={20} size={1.2} />
-                  <Controls className="bg-white border border-[#E2E8F0] rounded-lg shadow-sm" />
+                  <Background color="#C7CDD3" gap={20} size={1.2} />
+                  <Controls className="bg-white border border-[#C7CDD3] rounded-lg shadow-sm" />
                   <FlowControlsHelper />
                 </ReactFlow>
               </ReactFlowProvider>
             )}
 
-            <div className="absolute bottom-3 left-3 bg-white/95 border border-[#E2E8F0] px-3.5 py-2 rounded-xl text-[11px] text-[#475569] shadow-sm flex flex-wrap items-center gap-3">
-              <span className="font-semibold text-[#0F172A]">Edges:</span>
-              <span className="text-[#1677C8] font-mono">● Observed ({entityGraphSummary?.classifications?.observed ?? 0})</span>
-              <span className="text-[#8B5CF6] font-mono">● Correlated ({entityGraphSummary?.classifications?.correlated ?? 0})</span>
-              <span className="text-[#D97706] font-mono">- - Inferred ({entityGraphSummary?.classifications?.inferred ?? 0})</span>
-              <span className="text-[#64748B]">Click node or edge to inspect evidence</span>
+            <div className="absolute bottom-3 left-3 bg-white/95 border border-[#C7CDD3] px-3.5 py-2 rounded-lg text-[11px] text-[#555E69] shadow-sm flex flex-wrap items-center gap-3">
+              <span className="font-semibold text-[#17191D]">Edges:</span>
+              <span className="text-[#555E69] font-mono">━━ Observed ({entityGraphSummary?.classifications?.observed ?? 0})</span>
+              <span className="text-[#E51B36] font-mono">- - Correlated ({entityGraphSummary?.classifications?.correlated ?? 0})</span>
+              <span className="text-[#8C95A2] font-mono">··· Inferred ({entityGraphSummary?.classifications?.inferred ?? 0})</span>
+              <span className="text-[#555E69]">Click node or edge to inspect evidence</span>
             </div>
           </div>
 
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-col justify-between">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm flex flex-col justify-between">
             <div className="space-y-3 text-xs">
-              <div className="flex items-center justify-between pb-2.5 border-b border-[#E2E8F0]">
+              <div className="flex items-center justify-between pb-2.5 border-b border-[#C7CDD3]">
                 <div className="flex items-center gap-2">
-                  <Layers className="w-4 h-4 text-[#1677C8]" />
-                  <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Entity / Edge Evidence</h3>
+                  <Layers className="w-4 h-4 text-[#17191D]" />
+                  <h3 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">Entity / Edge Evidence</h3>
                 </div>
               </div>
 
               {selectedEntityEvidence ? (
                 <div className="space-y-2.5">
-                  <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                    <span className="text-[10px] font-mono uppercase text-[#64748B] block">
+                  <div className="p-2.5 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                    <span className="text-[10px] font-mono uppercase text-[#555E69] block">
                       {selectedEntityEvidence.kind === 'edge' ? 'Relationship Edge' : `Entity (${selectedEntityEvidence.item.entityType})`}
                     </span>
-                    <div className="font-bold text-[#0F172A] mt-0.5 break-all">
+                    <div className="font-bold text-[#17191D] mt-0.5 break-all">
                       {selectedEntityEvidence.kind === 'edge'
                         ? selectedEntityEvidence.item.relationship_type
                         : selectedEntityEvidence.item.label}
@@ -1762,7 +1764,7 @@ export default function TracebackGraph({
                   </div>
 
                   {selectedEntityEvidence.kind === 'edge' && (
-                    <div className="space-y-1.5 text-[11px] bg-[#F8FAFC] p-2.5 rounded-lg border border-[#E2E8F0]">
+                    <div className="space-y-1.5 text-[11px] bg-[#F4F6F8] p-2.5 rounded-lg border border-[#C7CDD3]">
                       <div>
                         <strong>Classification:</strong>{' '}
                         <span className="font-mono uppercase">{selectedEntityEvidence.item.relationship_classification}</span>
@@ -1776,22 +1778,22 @@ export default function TracebackGraph({
                         </div>
                       )}
                       {selectedEntityEvidence.item.time_range?.first_seen && (
-                        <div className="font-mono text-[10px] text-[#475569]">
+                        <div className="font-mono text-[10px] text-[#555E69]">
                           {selectedEntityEvidence.item.time_range.first_seen} → {selectedEntityEvidence.item.time_range.last_seen}
                         </div>
                       )}
-                      <p className="text-[#475569] pt-1 border-t border-[#E2E8F0]">{selectedEntityEvidence.item.basis}</p>
+                      <p className="text-[#555E69] pt-1 border-t border-[#C7CDD3]">{selectedEntityEvidence.item.basis}</p>
                     </div>
                   )}
 
                   {selectedEntityEvidence.kind === 'node' && (
-                    <div className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0] text-[11px] text-[#475569]">
+                    <div className="p-2.5 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-[11px] text-[#555E69]">
                       {selectedEntityEvidence.item.details}
                     </div>
                   )}
 
                   <div>
-                    <span className="text-[10px] font-mono uppercase text-[#64748B] block mb-1">
+                    <span className="text-[10px] font-mono uppercase text-[#555E69] block mb-1">
                       Supporting Event IDs ({(selectedEntityEvidence.item.supporting_event_ids || selectedEntityEvidence.item.supportingEventIds || []).length})
                     </span>
                     <div className="flex flex-wrap gap-1 max-h-40 overflow-y-auto">
@@ -1805,7 +1807,7 @@ export default function TracebackGraph({
                               onInspectEvent(matched, { returnToAlert: currentAlert });
                             }
                           }}
-                          className="px-2 py-0.5 rounded bg-[#EAF3FB] text-[#1677C8] border border-[#BFDBFE] font-mono text-[10px] hover:bg-[#DBEAFE]"
+                          className="px-2 py-0.5 rounded bg-[#F4F6F8] text-[#17191D] border border-[#C7CDD3] font-mono text-[10px] hover:bg-[#DBEAFE]"
                         >
                           {eid}
                         </button>
@@ -1814,7 +1816,7 @@ export default function TracebackGraph({
                   </div>
                 </div>
               ) : (
-                <div className="py-12 text-center text-[#94A3B8]">
+                <div className="py-12 text-center text-[#555E69]">
                   Click any entity node (User, Host, IP, Session, Event, Alert, Case) or edge to inspect its supporting events and classification.
                 </div>
               )}
@@ -1828,10 +1830,10 @@ export default function TracebackGraph({
       {/* -------------------------------------------------------------------- */}
       {activeTab === 'evidence' && selectedEvent && (
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm space-y-2 max-h-[620px] overflow-y-auto">
-            <div className="flex items-center justify-between pb-2 border-b border-[#E2E8F0]">
-              <h3 className="text-xs font-bold text-[#0F172A] uppercase tracking-wider">Attack Sequence ({reconstructedEvents.length})</h3>
-              <span className="text-[10px] text-[#64748B] font-mono">Chronological</span>
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm space-y-2 max-h-[620px] overflow-y-auto">
+            <div className="flex items-center justify-between pb-2 border-b border-[#C7CDD3]">
+              <h3 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">Attack Sequence ({reconstructedEvents.length})</h3>
+              <span className="text-[10px] text-[#555E69] font-mono">Chronological</span>
             </div>
 
             <div className="space-y-1.5">
@@ -1843,8 +1845,8 @@ export default function TracebackGraph({
                     onClick={() => setSelectedEventId(ev.id)}
                     className={`p-2.5 rounded-xl border text-xs cursor-pointer transition flex items-center justify-between gap-2 ${
                       isSelected
-                        ? 'bg-[#ECFDF5] border-[#10B981] ring-1 ring-[#10B981] shadow-sm'
-                        : 'bg-[#F8FAFC] border-[#E2E8F0] hover:bg-white hover:border-[#CBD5E1]'
+                        ? 'bg-[#F4F6F8] border-[#16A34A] ring-1 ring-[#16A34A] shadow-sm'
+                        : 'bg-[#F4F6F8] border-[#C7CDD3] hover:bg-white hover:border-[#C7CDD3]'
                     }`}
                   >
                     <div className="flex items-center gap-2 min-w-0">
@@ -1855,10 +1857,10 @@ export default function TracebackGraph({
                         #{ev.stepNumber}
                       </span>
                       <div className="min-w-0">
-                        <div className="font-bold text-[#0F172A] text-xs truncate">
+                        <div className="font-bold text-[#17191D] text-xs truncate">
                           {ev.action || ev.event_type}
                         </div>
-                        <div className="text-[10px] text-[#64748B] font-mono">
+                        <div className="text-[10px] text-[#555E69] font-mono">
                           {formatTimeDisplay(ev.timestamp)} ({ev.timeDelta})
                         </div>
                       </div>
@@ -1867,8 +1869,8 @@ export default function TracebackGraph({
                     <span 
                       className={`text-[9px] font-mono font-bold px-1.5 py-0.5 rounded uppercase shrink-0 ${
                         (ev.status || '').toLowerCase() === 'failure'
-                          ? 'bg-[#FEF2F2] text-[#DC2626]'
-                          : 'bg-[#F0FDF4] text-[#16A34A]'
+                          ? 'bg-[#FCE8EC] text-[#E51B36]'
+                          : 'bg-[#F4F6F8] text-[#16A34A]'
                       }`}
                     >
                       {ev.status || 'LOGGED'}
@@ -1879,8 +1881,8 @@ export default function TracebackGraph({
             </div>
           </div>
 
-          <div className="lg:col-span-2 bg-white border border-[#E2E8F0] rounded-2xl p-5 shadow-sm space-y-4">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#E2E8F0]">
+          <div className="lg:col-span-2 bg-white border border-[#C7CDD3] rounded-2xl p-5 shadow-sm space-y-4">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-[#C7CDD3]">
               <div>
                 <div className="flex items-center gap-2">
                   <span 
@@ -1889,11 +1891,11 @@ export default function TracebackGraph({
                   >
                     STEP #{selectedEvent.stepNumber} OF {reconstructedEvents.length}
                   </span>
-                  <span className="text-xs font-bold text-[#0F172A] uppercase">
+                  <span className="text-xs font-bold text-[#17191D] uppercase">
                     {selectedEvent.stage.name}
                   </span>
                 </div>
-                <h3 className="text-base font-bold text-[#0F172A] mt-1">
+                <h3 className="text-base font-bold text-[#17191D] mt-1">
                   {selectedEvent.action || selectedEvent.event_type}
                 </h3>
               </div>
@@ -1902,7 +1904,7 @@ export default function TracebackGraph({
                 <button
                   disabled={selectedIndex <= 0}
                   onClick={() => setSelectedEventId(reconstructedEvents[selectedIndex - 1].id)}
-                  className="px-2.5 py-1 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] disabled:opacity-30 text-xs font-semibold flex items-center gap-1 transition"
+                  className="px-2.5 py-1 rounded-lg border border-[#C7CDD3] hover:bg-[#F4F6F8] disabled:opacity-30 text-xs font-semibold flex items-center gap-1 transition"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Prev</span>
@@ -1910,7 +1912,7 @@ export default function TracebackGraph({
                 <button
                   disabled={selectedIndex >= reconstructedEvents.length - 1}
                   onClick={() => setSelectedEventId(reconstructedEvents[selectedIndex + 1].id)}
-                  className="px-2.5 py-1 rounded-lg border border-[#E2E8F0] hover:bg-[#F8FAFC] disabled:opacity-30 text-xs font-semibold flex items-center gap-1 transition"
+                  className="px-2.5 py-1 rounded-lg border border-[#C7CDD3] hover:bg-[#F4F6F8] disabled:opacity-30 text-xs font-semibold flex items-center gap-1 transition"
                 >
                   <span>Next</span>
                   <ChevronRight className="w-3.5 h-3.5" />
@@ -1918,46 +1920,46 @@ export default function TracebackGraph({
               </div>
             </div>
 
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F8FAFC] p-3.5 rounded-xl border border-[#E2E8F0] text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 bg-[#F4F6F8] p-3.5 rounded-xl border border-[#C7CDD3] text-xs">
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">User Entity</span>
-                <span className="font-mono font-bold text-[#0F172A]">{selectedEvent.user || 'N/A'}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">User Entity</span>
+                <span className="font-mono font-bold text-[#17191D]">{selectedEvent.user || 'N/A'}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Observed Source IP</span>
-                <span className="font-mono font-bold text-[#0F172A]">{selectedEvent.source_ip || 'N/A'}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Observed Source IP</span>
+                <span className="font-mono font-bold text-[#17191D]">{selectedEvent.source_ip || 'N/A'}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Endpoint Host</span>
-                <span className="font-mono font-bold text-[#0F172A]">{selectedEvent.host || 'N/A'}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Endpoint Host</span>
+                <span className="font-mono font-bold text-[#17191D]">{selectedEvent.host || 'N/A'}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Destination Host</span>
-                <span className="font-mono font-bold text-[#0F172A]">{selectedEvent.dest_host || selectedEvent.dest_ip || 'N/A'}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Destination Host</span>
+                <span className="font-mono font-bold text-[#17191D]">{selectedEvent.dest_host || selectedEvent.dest_ip || 'N/A'}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Event Timestamp</span>
-                <span className="font-mono text-[#0F172A]">{formatFullDateTime(selectedEvent.timestamp)}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Event Timestamp</span>
+                <span className="font-mono text-[#17191D]">{formatFullDateTime(selectedEvent.timestamp)}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Time Offset</span>
-                <span className="font-mono font-bold text-[#059669]">{selectedEvent.timeDelta}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Time Offset</span>
+                <span className="font-mono font-bold text-[#16A34A]">{selectedEvent.timeDelta}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Category / Type</span>
-                <span className="font-mono text-[#0F172A]">{selectedEvent.category} • {selectedEvent.event_type}</span>
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Category / Type</span>
+                <span className="font-mono text-[#17191D]">{selectedEvent.category} • {selectedEvent.event_type}</span>
               </div>
               <div>
-                <span className="text-[10px] uppercase font-mono text-[#64748B] block font-semibold">Severity Score</span>
-                <span className="font-mono font-bold text-[#DC2626]">
+                <span className="text-[10px] uppercase font-mono text-[#555E69] block font-semibold">Severity Score</span>
+                <span className="font-mono font-bold text-[#E51B36]">
                   {Number(selectedEvent.severity_score || 1).toFixed(1)} / 10.0
                 </span>
               </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-              <div className="p-3.5 rounded-xl bg-[#FEF2F2] border border-[#FECACA]">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#DC2626] mb-1">
+              <div className="p-3.5 rounded-xl bg-[#FCE8EC] border border-[#E51B36]">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#E51B36] mb-1">
                   <AlertTriangle className="w-4 h-4" />
                   <span>Detection Rationale (Why Flagged)</span>
                 </div>
@@ -1966,8 +1968,8 @@ export default function TracebackGraph({
                 </p>
               </div>
 
-              <div className="p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0]">
-                <div className="flex items-center gap-1.5 text-xs font-bold text-[#059669] mb-1">
+              <div className="p-3.5 rounded-xl bg-[#F4F6F8] border border-[#C7CDD3]">
+                <div className="flex items-center gap-1.5 text-xs font-bold text-[#16A34A] mb-1">
                   <CheckCircle2 className="w-4 h-4" />
                   <span>Incident Link (Why Connected)</span>
                 </div>
@@ -1979,8 +1981,8 @@ export default function TracebackGraph({
 
             <div className="space-y-1.5">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold text-[#0F172A] flex items-center gap-1.5">
-                  <Terminal className="w-3.5 h-3.5 text-[#10B981]" />
+                <span className="text-xs font-bold text-[#17191D] flex items-center gap-1.5">
+                  <Terminal className="w-3.5 h-3.5 text-[#16A34A]" />
                   <span>Original Telemetry Log Record</span>
                 </span>
                 <button
@@ -1989,14 +1991,14 @@ export default function TracebackGraph({
                     setCopiedRawLog(true);
                     setTimeout(() => setCopiedRawLog(false), 2000);
                   }}
-                  className="px-2 py-1 rounded bg-[#F1F5F9] hover:bg-[#E2E8F0] text-[11px] font-mono text-[#475569] flex items-center gap-1 transition"
+                  className="px-2 py-1 rounded bg-[#F4F6F8] hover:bg-[#C7CDD3] text-[11px] font-mono text-[#555E69] flex items-center gap-1 transition"
                 >
-                  {copiedRawLog ? <Check className="w-3 h-3 text-[#10B981]" /> : <Copy className="w-3 h-3" />}
+                  {copiedRawLog ? <Check className="w-3 h-3 text-[#16A34A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedRawLog ? 'Copied' : 'Copy Log'}</span>
                 </button>
               </div>
 
-              <div className="p-3 rounded-xl bg-[#0F172A] text-[#E2E8F0] font-mono text-xs overflow-x-auto leading-relaxed border border-[#1E293B]">
+              <div className="p-3 rounded-xl bg-[#FFFFFF] text-[#46515C] font-mono text-xs overflow-x-auto leading-relaxed border border-[#C7CDD3] shadow-inner">
                 {selectedEvent.raw_log || JSON.stringify(selectedEvent, null, 2)}
               </div>
             </div>
@@ -2021,25 +2023,25 @@ export default function TracebackGraph({
       {/* -------------------------------------------------------------------- */}
       {activeTab === 'timeline' && (
         <div className="space-y-4">
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-3 text-xs">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-4 shadow-sm flex flex-wrap items-center gap-3 text-xs">
             <div className="relative flex-1 min-w-[200px]">
-              <Search className="w-3.5 h-3.5 text-[#94A3B8] absolute left-3 top-2.5" />
+              <Search className="w-3.5 h-3.5 text-[#555E69] absolute left-3 top-2.5" />
               <input
                 type="text"
                 placeholder="Filter by action, user, IP, or raw log..."
                 value={timelineSearch}
                 onChange={(e) => setTimelineSearch(e.target.value)}
-                className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#0F172A] placeholder-[#94A3B8] focus:outline-none focus:border-[#10B981]"
+                className="w-full bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl pl-8 pr-3 py-1.5 text-xs text-[#17191D] placeholder-[#555E69] focus:outline-none focus:border-[#16A34A]"
               />
             </div>
 
             {uniqueUsers.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-[#64748B]">User:</span>
+                <span className="text-[11px] text-[#555E69]">User:</span>
                 <select
                   value={userFilter}
                   onChange={(e) => setUserFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-2.5 py-1.5 text-xs text-[#0F172A]"
+                  className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl px-2.5 py-1.5 text-xs text-[#17191D]"
                 >
                   <option value="ALL">All Users ({uniqueUsers.length})</option>
                   {uniqueUsers.map(u => <option key={u} value={u}>{u}</option>)}
@@ -2049,11 +2051,11 @@ export default function TracebackGraph({
 
             {uniqueIps.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-[#64748B]">IP:</span>
+                <span className="text-[11px] text-[#555E69]">IP:</span>
                 <select
                   value={ipFilter}
                   onChange={(e) => setIpFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-2.5 py-1.5 text-xs text-[#0F172A]"
+                  className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl px-2.5 py-1.5 text-xs text-[#17191D]"
                 >
                   <option value="ALL">All IPs ({uniqueIps.length})</option>
                   {uniqueIps.map(ip => <option key={ip} value={ip}>{ip}</option>)}
@@ -2063,11 +2065,11 @@ export default function TracebackGraph({
 
             {uniqueCategories.length > 0 && (
               <div className="flex items-center gap-1.5">
-                <span className="text-[11px] text-[#64748B]">Category:</span>
+                <span className="text-[11px] text-[#555E69]">Category:</span>
                 <select
                   value={categoryFilter}
                   onChange={(e) => setCategoryFilter(e.target.value)}
-                  className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-2.5 py-1.5 text-xs text-[#0F172A]"
+                  className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl px-2.5 py-1.5 text-xs text-[#17191D]"
                 >
                   <option value="ALL">All Categories</option>
                   {uniqueCategories.map(cat => <option key={cat} value={cat}>{cat}</option>)}
@@ -2076,11 +2078,11 @@ export default function TracebackGraph({
             )}
 
             <div className="flex items-center gap-1.5">
-              <span className="text-[11px] text-[#64748B]">Severity:</span>
+              <span className="text-[11px] text-[#555E69]">Severity:</span>
               <select
                 value={severityFilter}
                 onChange={(e) => setSeverityFilter(e.target.value)}
-                className="bg-[#F8FAFC] border border-[#E2E8F0] rounded-xl px-2.5 py-1.5 text-xs text-[#0F172A]"
+                className="bg-[#F4F6F8] border border-[#C7CDD3] rounded-xl px-2.5 py-1.5 text-xs text-[#17191D]"
               >
                 <option value="ALL">All Levels</option>
                 <option value="HIGH_CRIT">High & Critical</option>
@@ -2098,21 +2100,21 @@ export default function TracebackGraph({
                   setCategoryFilter('ALL');
                   setSeverityFilter('ALL');
                 }}
-                className="text-[11px] text-[#DC2626] hover:underline font-medium"
+                className="text-[11px] text-[#E51B36] hover:underline font-medium"
               >
                 Reset Filters
               </button>
             )}
           </div>
 
-          <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 shadow-sm">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl p-6 shadow-sm">
             {filteredTimelineEvents.length === 0 ? (
-              <div className="py-12 text-center text-xs text-[#64748B] space-y-2">
-                <Search className="w-8 h-8 text-[#94A3B8] mx-auto" />
+              <div className="py-12 text-center text-xs text-[#555E69] space-y-2">
+                <Search className="w-8 h-8 text-[#555E69] mx-auto" />
                 <p>No events in this investigation match the selected filter criteria.</p>
               </div>
             ) : (
-              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#E2E8F0]">
+              <div className="relative pl-6 space-y-6 before:absolute before:left-2.5 before:top-3 before:bottom-3 before:w-0.5 before:bg-[#C7CDD3]">
                 {filteredTimelineEvents.map((ev) => {
                   const isSelected = selectedEvent?.id === ev.id;
                   const isFail = (ev.status || '').toLowerCase() === 'failure';
@@ -2121,7 +2123,7 @@ export default function TracebackGraph({
                     <div key={ev.id} className="relative group">
                       <div 
                         className={`absolute -left-[27px] top-1.5 w-4 h-4 rounded-full border-2 border-white transition shadow-sm ${
-                          isSelected ? 'ring-2 ring-[#10B981]' : ''
+                          isSelected ? 'ring-2 ring-[#16A34A]' : ''
                         }`}
                         style={{ backgroundColor: ev.stage.color }}
                       />
@@ -2133,8 +2135,8 @@ export default function TracebackGraph({
                         }}
                         className={`p-4 rounded-xl border text-xs cursor-pointer transition ${
                           isSelected
-                            ? 'bg-[#ECFDF5] border-[#10B981] shadow-md'
-                            : 'bg-white border-[#E2E8F0] hover:border-[#CBD5E1] hover:shadow-sm'
+                            ? 'bg-[#F4F6F8] border-[#16A34A] shadow-md'
+                            : 'bg-white border-[#C7CDD3] hover:border-[#C7CDD3] hover:shadow-sm'
                         }`}
                       >
                         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-2">
@@ -2145,39 +2147,39 @@ export default function TracebackGraph({
                             >
                               Step #{ev.stepNumber}
                             </span>
-                            <span className="font-bold text-sm text-[#0F172A]">
+                            <span className="font-bold text-sm text-[#17191D]">
                               {ev.action || ev.event_type}
                             </span>
                           </div>
 
-                          <div className="flex items-center gap-2 text-xs font-mono text-[#64748B]">
+                          <div className="flex items-center gap-2 text-xs font-mono text-[#555E69]">
                             <span>{formatFullDateTime(ev.timestamp)}</span>
-                            <span className="text-[10px] font-bold text-[#059669] bg-[#ECFDF5] px-1.5 py-0.5 rounded border border-[#A7F3D0]">
+                            <span className="text-[10px] font-bold text-[#16A34A] bg-[#F4F6F8] px-1.5 py-0.5 rounded border border-[#C7CDD3]">
                               {ev.timeDelta}
                             </span>
                           </div>
                         </div>
 
-                        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#475569] bg-[#F8FAFC] px-3 py-2 rounded-lg border border-[#E2E8F0] mb-2">
-                          {ev.user && <div><span className="text-[#94A3B8]">User:</span> <strong className="text-[#0F172A]">{ev.user}</strong></div>}
-                          {ev.source_ip && <div><span className="text-[#94A3B8]">Observed IP:</span> <strong className="text-[#0F172A]">{ev.source_ip}</strong></div>}
-                          {ev.host && <div><span className="text-[#94A3B8]">Host:</span> <strong className="text-[#0F172A]">{ev.host}</strong></div>}
+                        <div className="flex flex-wrap items-center gap-4 text-[11px] font-mono text-[#555E69] bg-[#F4F6F8] px-3 py-2 rounded-lg border border-[#C7CDD3] mb-2">
+                          {ev.user && <div><span className="text-[#555E69]">User:</span> <strong className="text-[#17191D]">{ev.user}</strong></div>}
+                          {ev.source_ip && <div><span className="text-[#555E69]">Observed IP:</span> <strong className="text-[#17191D]">{ev.source_ip}</strong></div>}
+                          {ev.host && <div><span className="text-[#555E69]">Host:</span> <strong className="text-[#17191D]">{ev.host}</strong></div>}
                           {ev.dest_host && ev.dest_host !== ev.host && (
-                            <div><span className="text-[#94A3B8]">Target:</span> <strong className="text-[#8B5CF6]">{ev.dest_host}</strong></div>
+                            <div><span className="text-[#555E69]">Target:</span> <strong className="text-[#8B5CF6]">{ev.dest_host}</strong></div>
                           )}
                           <div>
-                            <span className="text-[#94A3B8]">Status:</span>{' '}
-                            <strong className={isFail ? 'text-[#DC2626]' : 'text-[#16A34A]'}>
+                            <span className="text-[#555E69]">Status:</span>{' '}
+                            <strong className={isFail ? 'text-[#E51B36]' : 'text-[#16A34A]'}>
                               {(ev.status || 'LOGGED').toUpperCase()}
                             </strong>
                           </div>
                         </div>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                          <div className="text-[#DC2626] bg-[#FEF2F2] p-2 rounded-lg border border-[#FECACA]">
+                          <div className="text-[#E51B36] bg-[#FCE8EC] p-2 rounded-lg border border-[#E51B36]">
                             <strong>Flag Reason:</strong> {ev.flagReason}
                           </div>
-                          <div className="text-[#059669] bg-[#ECFDF5] p-2 rounded-lg border border-[#A7F3D0]">
+                          <div className="text-[#16A34A] bg-[#F4F6F8] p-2 rounded-lg border border-[#C7CDD3]">
                             <strong>Connection:</strong> {ev.connectionReason}
                           </div>
                         </div>
@@ -2195,18 +2197,18 @@ export default function TracebackGraph({
       {/* TAB 5: INVESTIGATION SUMMARY (EVIDENCE VS INFERENCE)                  */}
       {/* -------------------------------------------------------------------- */}
       {activeTab === 'summary' && currentAlert && (
-        <div className="bg-white border border-[#E2E8F0] rounded-2xl p-6 lg:p-8 shadow-sm space-y-6">
-          <div className="pb-4 border-b border-[#E2E8F0] flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="bg-white border border-[#C7CDD3] rounded-2xl p-6 lg:p-8 shadow-sm space-y-6">
+          <div className="pb-4 border-b border-[#C7CDD3] flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
               <div className="flex items-center gap-2">
-                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#0F172A] text-white font-bold uppercase">
+                <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#FCE8EC] text-[#B9162D] border border-[#E51B36]/35 font-bold uppercase">
                   FORENSIC DOSSIER
                 </span>
-                <span className="text-xs text-[#64748B] font-mono">
+                <span className="text-xs text-[#555E69] font-mono">
                   Report ID: TRACEX-{currentAlert.id}
                 </span>
               </div>
-              <h3 className="text-lg font-bold text-[#0F172A] mt-1">
+              <h3 className="text-lg font-bold text-[#17191D] mt-1">
                 {currentAlert.title}
               </h3>
             </div>
@@ -2215,7 +2217,7 @@ export default function TracebackGraph({
               <button
                 onClick={handleExportTracebackPdf}
                 disabled={exportingPdf}
-                className="px-4 py-2 rounded-xl bg-[#10B981] hover:bg-[#059669] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
+                className="px-4 py-2 rounded-xl bg-[#E51B36] hover:bg-[#B9162D] text-white text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50"
               >
                 <Download className="w-4 h-4" />
                 <span>{exportingPdf ? 'Exporting PDF...' : 'Download PDF Dossier'}</span>
@@ -2223,40 +2225,40 @@ export default function TracebackGraph({
             </div>
           </div>
 
-          <div className="p-3.5 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+          <div className="p-3.5 rounded-xl bg-[#F4F6F8] border border-[#C7CDD3] flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
             <div className="flex items-center gap-4">
               <div className="flex items-center gap-1.5">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#10B981]" />
-                <span className="font-bold text-[#059669]">VERIFIED EVIDENCE:</span>
-                <span className="text-[#64748B]">Actual recorded timestamps, IPs, users, and raw telemetry</span>
+                <span className="w-2.5 h-2.5 rounded-full bg-[#16A34A]" />
+                <span className="font-bold text-[#16A34A]">VERIFIED EVIDENCE:</span>
+                <span className="text-[#555E69]">Actual recorded timestamps, IPs, users, and raw telemetry</span>
               </div>
               <div className="flex items-center gap-1.5">
                 <span className="w-2.5 h-2.5 rounded-full bg-[#D97706]" />
                 <span className="font-bold text-[#D97706]">ANALYST INFERENCE:</span>
-                <span className="text-[#64748B]">Correlated attack progression and MITRE tactics</span>
+                <span className="text-[#555E69]">Correlated attack progression and MITRE tactics</span>
               </div>
             </div>
-            <span className="text-[11px] text-[#94A3B8] font-mono">Zero Hallucination Standard</span>
+            <span className="text-[11px] text-[#555E69] font-mono">Zero Hallucination Standard</span>
           </div>
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#FEF2F2] text-[#DC2626] font-bold text-xs flex items-center justify-center">1</span>
-              <h4 className="text-sm font-bold text-[#0F172A]">Initial Suspicious Activity</h4>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+              <span className="w-6 h-6 rounded-lg bg-[#FCE8EC] text-[#E51B36] font-bold text-xs flex items-center justify-center">1</span>
+              <h4 className="text-sm font-bold text-[#17191D]">Initial Suspicious Activity</h4>
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3]">
                 VERIFIED EVIDENCE
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#334155] leading-relaxed space-y-2">
+            <div className="p-4 rounded-xl bg-[#F4F6F8] border border-[#C7CDD3] text-xs text-[#334155] leading-relaxed space-y-2">
               <p>
                 <strong>Origin Assessment:</strong> Telemetry logs capture an initial anomalous cluster beginning at{' '}
-                <span className="font-mono font-bold text-[#0F172A]">{formatFullDateTime(currentAlert.first_seen)}</span>{' '}
+                <span className="font-mono font-bold text-[#17191D]">{formatFullDateTime(currentAlert.first_seen)}</span>{' '}
                 from observed source address{' '}
-                <span className="font-mono font-bold text-[#DC2626]">{currentAlert.primary_ip || 'Not recorded'}</span>.
+                <span className="font-mono font-bold text-[#E51B36]">{currentAlert.primary_ip || 'Not recorded'}</span>.
               </p>
               <p>
                 <strong>Initial Impact:</strong> Targeted authentication activity recorded against credential identity{' '}
-                <span className="font-mono font-bold text-[#0F172A]">{currentAlert.primary_user || 'Not recorded'}</span>{' '}
+                <span className="font-mono font-bold text-[#17191D]">{currentAlert.primary_user || 'Not recorded'}</span>{' '}
                 on host asset{' '}
                 <span className="font-mono font-bold text-[#0284C7]">{currentAlert.primary_host || 'Not recorded'}</span>.
               </p>
@@ -2265,24 +2267,24 @@ export default function TracebackGraph({
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#FEF2F2] text-[#DC2626] font-bold text-xs flex items-center justify-center">2</span>
-              <h4 className="text-sm font-bold text-[#0F172A]">Chronological Sequence of Events</h4>
-              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+              <span className="w-6 h-6 rounded-lg bg-[#FCE8EC] text-[#E51B36] font-bold text-xs flex items-center justify-center">2</span>
+              <h4 className="text-sm font-bold text-[#17191D]">Chronological Sequence of Events</h4>
+              <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3]">
                 {attackStages.length} ATTACK STAGES ({reconstructedEvents.length} EVENTS)
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#334155] leading-relaxed space-y-3">
+            <div className="p-4 rounded-xl bg-[#F4F6F8] border border-[#C7CDD3] text-xs text-[#334155] leading-relaxed space-y-3">
               <p>{currentAlert.what_happened}</p>
               
               <div className="space-y-1.5 pt-2">
                 {attackStages.map(st => (
-                  <div key={st.id} className="flex items-center gap-2 font-mono text-[11px] text-[#475569]">
-                    <span className="font-bold text-[#0F172A]">[{st.timeRange}]</span>
+                  <div key={st.id} className="flex items-center gap-2 font-mono text-[11px] text-[#555E69]">
+                    <span className="font-bold text-[#17191D]">[{st.timeRange}]</span>
                     <span className="px-1.5 py-0.5 rounded text-[10px] text-white" style={{ backgroundColor: st.color }}>
                       Stage {st.stageNumber}
                     </span>
-                    <span className="font-bold text-[#0F172A]">{st.label}</span>
-                    <span className="text-[#94A3B8]">➔</span>
+                    <span className="font-bold text-[#17191D]">{st.label}</span>
+                    <span className="text-[#555E69]">➔</span>
                     <span>{st.events.length} events ({st.primaryUser}@{st.primaryHost})</span>
                   </div>
                 ))}
@@ -2292,29 +2294,29 @@ export default function TracebackGraph({
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#FEF2F2] text-[#DC2626] font-bold text-xs flex items-center justify-center">3</span>
-              <h4 className="text-sm font-bold text-[#0F172A]">Possible Attack Hypothesis & Adversary Tactics</h4>
+              <span className="w-6 h-6 rounded-lg bg-[#FCE8EC] text-[#E51B36] font-bold text-xs flex items-center justify-center">3</span>
+              <h4 className="text-sm font-bold text-[#17191D]">Possible Attack Hypothesis & Adversary Tactics</h4>
               <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#FFFBEB] text-[#D97706] border border-[#FDE68A]">
                 ANALYST INFERENCE
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-[#F8FAFC] border border-[#E2E8F0] text-xs text-[#334155] leading-relaxed space-y-3">
+            <div className="p-4 rounded-xl bg-[#F4F6F8] border border-[#C7CDD3] text-xs text-[#334155] leading-relaxed space-y-3">
               <p>
                 <strong>Correlation Hypothesis:</strong> {currentAlert.why_correlated}
               </p>
 
               {currentAlert.mitre_tactics && currentAlert.mitre_tactics.length > 0 && (
                 <div>
-                  <span className="text-[10px] font-mono text-[#64748B] uppercase block font-semibold mb-1">
+                  <span className="text-[10px] font-mono text-[#555E69] uppercase block font-semibold mb-1">
                     Mapped MITRE ATT&CK Tactics
                   </span>
                   <div className="flex flex-wrap gap-2">
                     {currentAlert.mitre_tactics.map((m, idx) => (
-                      <div key={idx} className="bg-white border border-[#E2E8F0] px-2.5 py-1.5 rounded-lg shadow-sm">
-                        <div className="font-mono font-bold text-[11px] text-[#0F172A]">
+                      <div key={idx} className="bg-white border border-[#C7CDD3] px-2.5 py-1.5 rounded-lg shadow-sm">
+                        <div className="font-mono font-bold text-[11px] text-[#17191D]">
                           {m.id || m.technique_id} • {m.name || m.technique}
                         </div>
-                        <div className="text-[10px] text-[#64748B]">{m.tactic || 'Defensive Analysis'}</div>
+                        <div className="text-[10px] text-[#555E69]">{m.tactic || 'Defensive Analysis'}</div>
                       </div>
                     ))}
                   </div>
@@ -2325,22 +2327,22 @@ export default function TracebackGraph({
 
           <div className="space-y-2">
             <div className="flex items-center gap-2">
-              <span className="w-6 h-6 rounded-lg bg-[#FEF2F2] text-[#DC2626] font-bold text-xs flex items-center justify-center">4</span>
-              <h4 className="text-sm font-bold text-[#0F172A]">Unresolved Questions & Next Steps</h4>
+              <span className="w-6 h-6 rounded-lg bg-[#FCE8EC] text-[#E51B36] font-bold text-xs flex items-center justify-center">4</span>
+              <h4 className="text-sm font-bold text-[#17191D]">Unresolved Questions & Next Steps</h4>
               <span className="text-[9px] font-mono font-bold px-1.5 py-0.5 rounded bg-[#EFF6FF] text-[#0284C7] border border-[#BAE6FD]">
                 SOC PLAYBOOK
               </span>
             </div>
-            <div className="p-4 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-xs text-[#7F1D1D] leading-relaxed space-y-2">
+            <div className="p-4 rounded-xl bg-[#FCE8EC] border border-[#E51B36] text-xs text-[#7F1D1D] leading-relaxed space-y-2">
               <div className="font-bold flex items-center gap-1.5">
-                <HelpCircle className="w-4 h-4 text-[#DC2626]" />
+                <HelpCircle className="w-4 h-4 text-[#E51B36]" />
                 <span>What Remains Uncertain:</span>
               </div>
               <p>{currentAlert.what_remains_uncertain}</p>
             </div>
 
             {currentAlert.recommended_actions && currentAlert.recommended_actions.length > 0 && (
-              <div className="p-4 rounded-xl bg-[#F0FDF4] border border-[#BBF7D0] text-xs text-[#14532D] space-y-2">
+              <div className="p-4 rounded-xl bg-[#F4F6F8] border border-[#BBF7D0] text-xs text-[#14532D] space-y-2">
                 <div className="font-bold flex items-center gap-1.5">
                   <CheckCircle2 className="w-4 h-4 text-[#16A34A]" />
                   <span>Recommended Forensic Actions:</span>

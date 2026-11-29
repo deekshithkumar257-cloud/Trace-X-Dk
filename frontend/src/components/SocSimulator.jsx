@@ -26,8 +26,8 @@ export default function SocSimulator({ defaultTarget = '' }) {
       title: 'Revoke Authentication Tokens',
       category: 'Identity Containment',
       icon: Lock,
-      color: '#10B981',
-      bg: '#ECFDF5',
+      color: '#16A34A',
+      bg: '#F4F6F8',
       defaultTarget: 'm.vasquez',
       description: 'Simulates invalidating all active Okta/OAuth JWT tokens and SSO sessions for the compromised identity.',
       impact: 'Forces the attacker out of established cloud and web sessions immediately.',
@@ -74,8 +74,8 @@ export default function SocSimulator({ defaultTarget = '' }) {
       title: 'Perimeter Firewall Null-Route IP',
       category: 'Network Perimeter',
       icon: Globe,
-      color: '#EF4444',
-      bg: '#FEF2F2',
+      color: '#E51B36',
+      bg: '#FCE8EC',
       defaultTarget: '203.0.113.88',
       description: 'Injects simulated border gateway rule dropping all incoming and outbound packets associated with threat IP.',
       impact: 'Terminates active Command & Control (C2) beaconing and data exfiltration pipelines.',
@@ -163,34 +163,34 @@ export default function SocSimulator({ defaultTarget = '' }) {
   const currentAction = SIMULATION_ACTIONS.find(a => a.id === selectedAction) || SIMULATION_ACTIONS[0];
 
   return (
-    <div className="space-y-5 text-[#0F172A]">
+    <div className="space-y-5 text-[#17191D]">
       {/* Header Banner */}
-      <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-white border border-[#C7CDD3] rounded-xl p-5 shadow-card flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1.5">
-            <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0] uppercase font-semibold">
+            <span className="px-2 py-0.5 text-[10px] font-mono rounded bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3] uppercase font-semibold">
               Isolated Simulation Sandbox
             </span>
-            <span className="text-xs text-[#64748B]">
+            <span className="text-xs text-[#555E69]">
               Defensive Incident Containment &amp; Playbooks
             </span>
           </div>
-          <h1 className="text-xl font-bold text-[#0F172A] tracking-tight">
+          <h1 className="text-xl font-bold text-[#17191D] tracking-tight">
             TraceX SOC Incident Simulator
           </h1>
-          <p className="text-xs text-[#64748B] mt-0.5 max-w-2xl leading-relaxed">
+          <p className="text-xs text-[#555E69] mt-0.5 max-w-2xl leading-relaxed">
             Safely test incident response containment playbooks against synthetic assets. All operations run in an isolated test harness without modifying live production infrastructure or contaminating uploaded CSV log investigations.
           </p>
         </div>
 
         {/* Tab Switcher */}
-        <div className="flex items-center gap-1.5 p-1 bg-[#F1F5F9] rounded-lg border border-[#E2E8F0] text-xs">
+        <div className="flex items-center gap-1.5 p-1 bg-[#F4F6F8] rounded-lg border border-[#C7CDD3] text-xs">
           <button
             onClick={() => setActiveTab('actions')}
             className={`px-3 py-1.5 rounded-md font-semibold transition ${
               activeTab === 'actions' 
-                ? 'bg-white text-[#0F172A] shadow-subtle' 
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white text-[#17191D] shadow-subtle' 
+                : 'text-[#555E69] hover:text-[#17191D]'
             }`}
           >
             Playbook Actions
@@ -199,8 +199,8 @@ export default function SocSimulator({ defaultTarget = '' }) {
             onClick={() => setActiveTab('history')}
             className={`px-3 py-1.5 rounded-md font-semibold transition ${
               activeTab === 'history' 
-                ? 'bg-white text-[#0F172A] shadow-subtle' 
-                : 'text-[#64748B] hover:text-[#0F172A]'
+                ? 'bg-white text-[#17191D] shadow-subtle' 
+                : 'text-[#555E69] hover:text-[#17191D]'
             }`}
           >
             Audit History ({history.length})
@@ -212,7 +212,7 @@ export default function SocSimulator({ defaultTarget = '' }) {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-5">
           {/* Action Selector Column */}
           <div className="space-y-2.5">
-            <h2 className="text-xs font-mono uppercase tracking-wider text-[#64748B] font-semibold px-1">
+            <h2 className="text-xs font-mono uppercase tracking-wider text-[#555E69] font-semibold px-1">
               Select Defensive Playbook
             </h2>
             {SIMULATION_ACTIONS.map((action) => {
@@ -224,8 +224,8 @@ export default function SocSimulator({ defaultTarget = '' }) {
                   onClick={() => handleActionSelect(action)}
                   className={`p-3.5 rounded-xl border transition-all cursor-pointer shadow-subtle ${
                     isSelected
-                      ? 'bg-white border-[#10B981] ring-2 ring-[#10B981]/20'
-                      : 'bg-white hover:bg-[#F8FAFC] border-[#E2E8F0]'
+                      ? 'bg-white border-[#16A34A] ring-2 ring-[#16A34A]/20'
+                      : 'bg-white hover:bg-[#F4F6F8] border-[#C7CDD3]'
                   }`}
                 >
                   <div className="flex items-center gap-2.5">
@@ -237,14 +237,14 @@ export default function SocSimulator({ defaultTarget = '' }) {
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center justify-between">
-                        <span className="font-semibold text-xs text-[#0F172A] truncate">
+                        <span className="font-semibold text-xs text-[#17191D] truncate">
                           {action.title}
                         </span>
                         {isSelected && (
-                          <span className="w-2 h-2 rounded-full bg-[#10B981]" />
+                          <span className="w-2 h-2 rounded-full bg-[#16A34A]" />
                         )}
                       </div>
-                      <span className="text-[10px] text-[#64748B] font-mono block">
+                      <span className="text-[10px] text-[#555E69] font-mono block">
                         {action.category}
                       </span>
                     </div>
@@ -256,13 +256,13 @@ export default function SocSimulator({ defaultTarget = '' }) {
 
           {/* Action Detail & Target Configuration Column */}
           <div className="lg:col-span-2 space-y-4">
-            <div className="bg-white border border-[#E2E8F0] rounded-xl p-5 shadow-card space-y-4">
-              <div className="flex items-start justify-between pb-3 border-b border-[#E2E8F0]">
+            <div className="bg-white border border-[#C7CDD3] rounded-xl p-5 shadow-card space-y-4">
+              <div className="flex items-start justify-between pb-3 border-b border-[#C7CDD3]">
                 <div>
-                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F1F5F9] text-[#64748B] uppercase font-semibold">
+                  <span className="text-[10px] font-mono px-2 py-0.5 rounded bg-[#F4F6F8] text-[#555E69] uppercase font-semibold">
                     {currentAction.category}
                   </span>
-                  <h3 className="text-base font-bold text-[#0F172A] mt-1">
+                  <h3 className="text-base font-bold text-[#17191D] mt-1">
                     {currentAction.title}
                   </h3>
                 </div>
@@ -276,23 +276,23 @@ export default function SocSimulator({ defaultTarget = '' }) {
 
               <div className="space-y-3 text-xs">
                 <div>
-                  <strong className="text-[#0F172A] block mb-0.5">Simulated Operation:</strong>
-                  <p className="text-[#64748B] leading-relaxed">{currentAction.description}</p>
+                  <strong className="text-[#17191D] block mb-0.5">Simulated Operation:</strong>
+                  <p className="text-[#555E69] leading-relaxed">{currentAction.description}</p>
                 </div>
                 <div>
-                  <strong className="text-[#0F172A] block mb-0.5">Defensive Containment Value:</strong>
-                  <p className="text-[#059669] font-medium leading-relaxed">{currentAction.impact}</p>
+                  <strong className="text-[#17191D] block mb-0.5">Defensive Containment Value:</strong>
+                  <p className="text-[#16A34A] font-medium leading-relaxed">{currentAction.impact}</p>
                 </div>
 
-                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#E2E8F0]">
-                  <strong className="text-[#0F172A] block text-[11px] mb-1.5 flex items-center gap-1.5">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-[#10B981]" />
+                <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3]">
+                  <strong className="text-[#17191D] block text-[11px] mb-1.5 flex items-center gap-1.5">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-[#16A34A]" />
                     Analyst Pre-flight Verification Checklist:
                   </strong>
-                  <ul className="space-y-1 text-[#64748B] text-[11px]">
+                  <ul className="space-y-1 text-[#555E69] text-[11px]">
                     {currentAction.checks.map((c, i) => (
                       <li key={i} className="flex items-start gap-1.5">
-                        <span className="text-[#10B981] font-bold">•</span>
+                        <span className="text-[#16A34A] font-bold">•</span>
                         <span>{c}</span>
                       </li>
                     ))}
@@ -300,9 +300,9 @@ export default function SocSimulator({ defaultTarget = '' }) {
                 </div>
 
                 {/* Target Configuration Input */}
-                <div className="pt-2 border-t border-[#E2E8F0] grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div className="pt-2 border-t border-[#C7CDD3] grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#17191D] mb-1">
                       Simulated Target Asset / Entity:
                     </label>
                     <input
@@ -310,32 +310,32 @@ export default function SocSimulator({ defaultTarget = '' }) {
                       value={target}
                       onChange={(e) => setTarget(e.target.value)}
                       placeholder="Enter target username, host, or IP (e.g. analyst, host-01, 203.0.113.88)"
-                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs font-mono text-[#0F172A] focus:outline-none focus:border-[#10B981] focus:bg-white"
+                      className="w-full bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg px-3 py-2 text-xs font-mono text-[#17191D] focus:outline-none focus:border-[#16A34A] focus:bg-white"
                     />
                   </div>
                   <div>
-                    <label className="block text-[11px] font-semibold text-[#0F172A] mb-1">
+                    <label className="block text-[11px] font-semibold text-[#17191D] mb-1">
                       Operating Analyst:
                     </label>
                     <input
                       type="text"
                       value={analystName}
                       onChange={(e) => setAnalystName(e.target.value)}
-                      className="w-full bg-[#F8FAFC] border border-[#E2E8F0] rounded-lg px-3 py-2 text-xs text-[#0F172A] focus:outline-none focus:border-[#10B981] focus:bg-white"
+                      className="w-full bg-[#F4F6F8] border border-[#C7CDD3] rounded-lg px-3 py-2 text-xs text-[#17191D] focus:outline-none focus:border-[#16A34A] focus:bg-white"
                     />
                   </div>
                 </div>
 
                 {/* Dispatch Button */}
                 <div className="pt-2 flex items-center justify-between">
-                  <div className="text-[11px] text-[#64748B] flex items-center gap-1.5">
+                  <div className="text-[11px] text-[#555E69] flex items-center gap-1.5">
                     <Info className="w-3.5 h-3.5 text-[#F59E0B]" />
                     <span>Dry-run simulation: No network disruption committed.</span>
                   </div>
                   <button
                     onClick={handleExecuteSimulation}
                     disabled={loading || !target}
-                    className="flex items-center gap-2 px-5 py-2 rounded-lg font-semibold text-xs bg-[#10B981] hover:bg-[#059669] text-white shadow-sm transition disabled:opacity-50"
+                    className="flex items-center gap-2 px-5 py-2 rounded-lg font-semibold text-xs bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-sm transition disabled:opacity-50"
                   >
                     <Play className="w-3.5 h-3.5" />
                     <span>{loading ? 'Simulating Dispatch...' : 'Execute Simulation'}</span>
@@ -344,27 +344,27 @@ export default function SocSimulator({ defaultTarget = '' }) {
               </div>
             </div>
 
-            {/* Simulated Live Console Log */}
-            <div className="bg-[#0F172A] border border-[#1E293B] rounded-xl overflow-hidden shadow-card">
-              <div className="px-4 py-2.5 bg-[#1E293B] border-b border-[#334155] flex items-center justify-between">
-                <div className="flex items-center gap-2 text-xs font-mono text-slate-300">
-                  <Terminal className="w-3.5 h-3.5 text-[#10B981]" />
+            {/* Simulated Live Console Log (Light SOC White Panel) */}
+            <div className="bg-[#FFFFFF] border border-[#C7CDD3] rounded-xl overflow-hidden shadow-card">
+              <div className="px-4 py-2.5 bg-[#F1F3F5] border-b border-[#DDE2E7] flex items-center justify-between">
+                <div className="flex items-center gap-2 text-xs font-mono text-[#46515C] font-semibold">
+                  <Terminal className="w-3.5 h-3.5 text-[#16A34A]" />
                   <span>Defensive Simulator Execution Console</span>
                 </div>
                 <button
                   onClick={() => setConsoleLogs([`[CLEARED] Console buffer reset at ${new Date().toLocaleTimeString()}`])}
-                  className="text-[10px] text-slate-400 hover:text-white transition font-mono"
+                  className="text-[10px] text-[#555E69] hover:text-[#2D353F] transition font-mono"
                 >
                   Clear Buffer
                 </button>
               </div>
-              <div className="p-3.5 font-mono text-xs text-slate-200 max-h-48 overflow-y-auto space-y-1 selection:bg-[#10B981] selection:text-black">
+              <div className="p-3.5 bg-[#FFFFFF] font-mono text-xs text-[#46515C] max-h-48 overflow-y-auto space-y-1">
                 {consoleLogs.map((log, i) => (
                   <div key={i} className={`leading-relaxed ${
-                    log.includes('SUCCESS') ? 'text-emerald-400 font-semibold' :
-                    log.includes('DISPATCHING') ? 'text-amber-300' :
-                    log.includes('ERROR') ? 'text-red-400' :
-                    'text-slate-300'
+                    log.includes('SUCCESS') ? 'text-[#16A34A] font-semibold' :
+                    log.includes('DISPATCHING') ? 'text-[#B45309] font-medium' :
+                    log.includes('ERROR') ? 'text-[#B9162D] font-semibold' :
+                    'text-[#46515C]'
                   }`}>
                     {log}
                   </div>
@@ -375,15 +375,15 @@ export default function SocSimulator({ defaultTarget = '' }) {
         </div>
       ) : (
         /* Audit History Tab */
-        <div className="bg-white border border-[#E2E8F0] rounded-xl overflow-hidden shadow-card">
-          <div className="p-4 border-b border-[#E2E8F0] flex items-center justify-between">
+        <div className="bg-white border border-[#C7CDD3] rounded-xl overflow-hidden shadow-card">
+          <div className="p-4 border-b border-[#C7CDD3] flex items-center justify-between">
             <div>
-              <h3 className="text-sm font-bold text-[#0F172A]">Simulated Playbook Execution Records</h3>
-              <p className="text-xs text-[#64748B]">Audit log of defensive simulations recorded in the database</p>
+              <h3 className="text-sm font-bold text-[#17191D]">Simulated Playbook Execution Records</h3>
+              <p className="text-xs text-[#555E69]">Audit log of defensive simulations recorded in the database</p>
             </div>
             <button
               onClick={fetchHistory}
-              className="text-xs text-[#10B981] hover:underline font-medium"
+              className="text-xs text-[#16A34A] hover:underline font-medium"
             >
               Refresh Audit
             </button>
@@ -392,7 +392,7 @@ export default function SocSimulator({ defaultTarget = '' }) {
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
               <thead>
-                <tr className="bg-[#F8FAFC] border-b border-[#E2E8F0] text-[#64748B] font-mono text-[11px]">
+                <tr className="bg-[#F4F6F8] border-b border-[#C7CDD3] text-[#555E69] font-mono text-[11px]">
                   <th className="py-2.5 px-4 font-semibold">Exec ID</th>
                   <th className="py-2.5 px-4 font-semibold">Playbook Action</th>
                   <th className="py-2.5 px-4 font-semibold">Target Asset</th>
@@ -401,34 +401,34 @@ export default function SocSimulator({ defaultTarget = '' }) {
                   <th className="py-2.5 px-4 font-semibold">Analyst</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-[#E2E8F0] text-[#0F172A]">
+              <tbody className="divide-y divide-[#C7CDD3] text-[#17191D]">
                 {history.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-8 text-center text-[#64748B] text-xs">
+                    <td colSpan={6} className="py-8 text-center text-[#555E69] text-xs">
                       No playbook simulation executions recorded yet. Execute an action to record an audit entry.
                     </td>
                   </tr>
                 ) : (
                   history.map((h) => (
-                    <tr key={h.id} className="hover:bg-[#F8FAFC] transition-colors">
-                      <td className="py-2.5 px-4 font-mono text-[11px] text-[#64748B]">
+                    <tr key={h.id} className="hover:bg-[#F4F6F8] transition-colors">
+                      <td className="py-2.5 px-4 font-mono text-[11px] text-[#555E69]">
                         {h.id}
                       </td>
-                      <td className="py-2.5 px-4 font-semibold text-[#0F172A]">
+                      <td className="py-2.5 px-4 font-semibold text-[#17191D]">
                         {h.playbook_name || h.action_name}
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-[#059669] font-medium">
+                      <td className="py-2.5 px-4 font-mono text-[#16A34A] font-medium">
                         {h.target}
                       </td>
-                      <td className="py-2.5 px-4 font-mono text-[#64748B] text-[11px]">
+                      <td className="py-2.5 px-4 font-mono text-[#555E69] text-[11px]">
                         {h.timestamp ? h.timestamp.substring(11, 19) : '-'}
                       </td>
                       <td className="py-2.5 px-4">
-                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#ECFDF5] text-[#059669] border border-[#A7F3D0]">
+                        <span className="px-2 py-0.5 rounded text-[10px] font-mono font-bold bg-[#F4F6F8] text-[#16A34A] border border-[#C7CDD3]">
                           {h.status}
                         </span>
                       </td>
-                      <td className="py-2.5 px-4 text-[#64748B]">
+                      <td className="py-2.5 px-4 text-[#555E69]">
                         {h.performed_by}
                       </td>
                     </tr>

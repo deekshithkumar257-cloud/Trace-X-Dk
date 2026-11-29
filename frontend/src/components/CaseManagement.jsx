@@ -102,20 +102,20 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
   return (
     <div className="space-y-4">
       {/* Top Header */}
-      <div className="bg-white border border-[#DDE3EA] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
+      <div className="bg-white border border-[#C7CDD3] rounded-xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-card">
         <div>
-          <h2 className="text-base font-bold text-[#252B33] flex items-center gap-2">
-            <FolderKanban className="w-4 h-4 text-[#1677C8]" />
+          <h2 className="text-base font-bold text-[#17191D] flex items-center gap-2">
+            <FolderKanban className="w-4 h-4 text-[#17191D]" />
             <span>SOC Investigation Case Management</span>
           </h2>
-          <p className="text-xs text-[#657180] mt-0.5">
+          <p className="text-xs text-[#555E69] mt-0.5">
             Track forensic triage progress, collaborate on analyst notes, and maintain a hash-chained audit trail.
           </p>
         </div>
 
         <button
           onClick={() => setShowNewCaseModal(true)}
-          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1677C8] hover:bg-[#1366AC] text-white shadow-sm transition"
+          className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-sm transition"
         >
           <Plus className="w-3.5 h-3.5" />
           <span>New Investigation Case</span>
@@ -125,14 +125,14 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
       {/* Main Split Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Cases List Pane */}
-        <div className="bg-white border border-[#DDE3EA] rounded-xl p-3 space-y-2 shadow-card">
-          <div className="px-2 py-1 text-[11px] font-mono text-[#657180] uppercase tracking-wider font-semibold">
+        <div className="bg-white border border-[#C7CDD3] rounded-xl p-3 space-y-2 shadow-card">
+          <div className="px-2 py-1 text-[11px] font-mono text-[#555E69] uppercase tracking-wider font-semibold">
             Active Cases ({cases?.length || 0})
           </div>
 
           <div className="space-y-1.5 max-h-[600px] overflow-y-auto pr-1">
             {(!cases || cases.length === 0) ? (
-              <div className="text-center py-10 text-[#657180] text-xs">
+              <div className="text-center py-10 text-[#555E69] text-xs">
                 No active investigation cases. Click "New Investigation Case" or open one from an alert.
               </div>
             ) : (
@@ -144,22 +144,22 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                     onClick={() => setActiveCaseId(c.id)}
                     className={`p-3 rounded-lg border cursor-pointer transition-all ${
                       isSelected
-                        ? 'bg-[#EAF3FB] border-[#1677C8] shadow-sm'
-                        : 'bg-[#F8FAFC] border-[#DDE3EA] hover:border-[#1677C8]/50'
+                        ? 'bg-[#F4F6F8] border-[#17191D] shadow-sm'
+                        : 'bg-[#F4F6F8] border-[#C7CDD3] hover:border-[#17191D]/50'
                     }`}
                   >
                     <div className="flex items-center justify-between text-[10px] font-mono mb-1">
-                      <span className="text-[#1677C8] font-bold">{c.id}</span>
+                      <span className="text-[#17191D] font-bold">{c.id}</span>
                       <span className={`px-1.5 py-0.5 rounded font-semibold uppercase text-[10px] ${
                         c.status === 'Resolved' ? 'bg-emerald-50 text-emerald-700 border border-emerald-200' :
                         c.status === 'Contained' ? 'bg-purple-50 text-purple-700 border border-purple-200' :
-                        'bg-blue-50 text-[#1677C8] border border-blue-200'
+                        'bg-blue-50 text-[#17191D] border border-blue-200'
                       }`}>
                         {c.status}
                       </span>
                     </div>
-                    <h4 className="text-xs font-bold text-[#252B33] line-clamp-1">{c.title}</h4>
-                    <div className="flex items-center justify-between text-[10px] text-[#657180] mt-2 font-mono">
+                    <h4 className="text-xs font-bold text-[#17191D] line-clamp-1">{c.title}</h4>
+                    <div className="flex items-center justify-between text-[10px] text-[#555E69] mt-2 font-mono">
                       <span>{c.assigned_to}</span>
                       <span>{c.notes_count || 0} notes</span>
                     </div>
@@ -171,30 +171,30 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
         </div>
 
         {/* Case Details Pane */}
-        <div className="lg:col-span-2 bg-white border border-[#DDE3EA] rounded-xl p-5 space-y-5 shadow-card">
+        <div className="lg:col-span-2 bg-white border border-[#C7CDD3] rounded-xl p-5 space-y-5 shadow-card">
           {activeCaseDetail ? (
             <>
               {/* Header */}
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#DDE3EA]">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-[#C7CDD3]">
                 <div>
                   <div className="flex items-center gap-2 mb-1">
-                    <span className="font-mono text-xs text-[#1677C8] font-bold">{activeCaseDetail.id}</span>
-                    <span className="text-xs text-[#657180] font-mono">
+                    <span className="font-mono text-xs text-[#17191D] font-bold">{activeCaseDetail.id}</span>
+                    <span className="text-xs text-[#555E69] font-mono">
                       Created: {activeCaseDetail.created_at?.substring(0, 10)}
                     </span>
                   </div>
-                  <h3 className="text-base font-bold text-[#252B33] tracking-tight">
+                  <h3 className="text-base font-bold text-[#17191D] tracking-tight">
                     {activeCaseDetail.title}
                   </h3>
                 </div>
 
                 {/* Status Dropdown */}
                 <div className="flex items-center gap-2">
-                  <span className="text-xs text-[#657180]">Status:</span>
+                  <span className="text-xs text-[#555E69]">Status:</span>
                   <select
                     value={activeCaseDetail.status}
                     onChange={(e) => handleStatusChange(e.target.value)}
-                    className="bg-white border border-[#DDE3EA] rounded-md px-2.5 py-1 text-xs text-[#1677C8] font-semibold focus:outline-none focus:border-[#1677C8] shadow-subtle"
+                    className="bg-white border border-[#C7CDD3] rounded-md px-2.5 py-1 text-xs text-[#17191D] font-semibold focus:outline-none focus:border-[#17191D] shadow-subtle"
                   >
                     <option value="Active">Active</option>
                     <option value="In Progress">In Progress</option>
@@ -207,15 +207,15 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
 
               {/* Case Summary */}
               {activeCaseDetail.summary && (
-                <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] text-xs text-[#475569]">
-                  <span className="text-[10px] font-mono text-[#657180] uppercase block mb-1 font-semibold">Case Scope</span>
+                <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-xs text-[#555E69]">
+                  <span className="text-[10px] font-mono text-[#555E69] uppercase block mb-1 font-semibold">Case Scope</span>
                   <p>{activeCaseDetail.summary}</p>
                 </div>
               )}
 
               {/* Linked Alerts */}
               <div>
-                <span className="text-[11px] font-mono text-[#657180] uppercase tracking-wider block mb-2 font-semibold">
+                <span className="text-[11px] font-mono text-[#555E69] uppercase tracking-wider block mb-2 font-semibold">
                   Linked Incident Alerts ({activeCaseDetail.linked_alerts?.length || 0})
                 </span>
                 <div className="space-y-1.5">
@@ -223,11 +223,11 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                     <div 
                       key={al.id}
                       onClick={() => onSelectAlert && onSelectAlert(al)}
-                      className="p-2.5 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] hover:border-[#1677C8]/50 cursor-pointer transition flex items-center justify-between text-xs"
+                      className="p-2.5 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] hover:border-[#17191D]/50 cursor-pointer transition flex items-center justify-between text-xs"
                     >
                       <div className="flex items-center gap-2">
-                        <span className="font-mono text-[#1677C8] font-bold">{al.id}</span>
-                        <span className="text-[#252B33] font-medium">{al.title}</span>
+                        <span className="font-mono text-[#17191D] font-bold">{al.id}</span>
+                        <span className="text-[#17191D] font-medium">{al.title}</span>
                       </div>
                       <span className="font-mono text-[10px] text-[#DD6B20] font-bold">
                         Risk: {al.risk_score}/100
@@ -238,10 +238,10 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
               </div>
 
               {/* Analyst Notes Section */}
-              <div className="space-y-3 pt-3 border-t border-[#DDE3EA]">
+              <div className="space-y-3 pt-3 border-t border-[#C7CDD3]">
                 <div className="flex items-center gap-2">
-                  <MessageSquare className="w-4 h-4 text-[#1677C8]" />
-                  <h4 className="text-xs font-bold text-[#252B33] uppercase tracking-wider">
+                  <MessageSquare className="w-4 h-4 text-[#17191D]" />
+                  <h4 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">
                     Analyst Investigation Notes & Timeline
                   </h4>
                 </div>
@@ -249,15 +249,15 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                 {/* Notes List */}
                 <div className="space-y-2 max-h-48 overflow-y-auto pr-1">
                   {activeCaseDetail.notes?.length === 0 ? (
-                    <div className="text-xs text-[#657180] italic">No notes recorded yet.</div>
+                    <div className="text-xs text-[#555E69] italic">No notes recorded yet.</div>
                   ) : (
                     activeCaseDetail.notes?.map((n) => (
-                      <div key={n.id} className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] text-xs space-y-1">
-                        <div className="flex items-center justify-between text-[10px] text-[#657180] font-mono">
-                          <span className="text-[#1677C8] font-semibold">{n.author}</span>
+                      <div key={n.id} className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-xs space-y-1">
+                        <div className="flex items-center justify-between text-[10px] text-[#555E69] font-mono">
+                          <span className="text-[#17191D] font-semibold">{n.author}</span>
                           <span>{n.created_at?.substring(11, 19)}</span>
                         </div>
-                        <p className="text-[#252B33] leading-relaxed">{n.content}</p>
+                        <p className="text-[#17191D] leading-relaxed">{n.content}</p>
                       </div>
                     ))
                   )}
@@ -271,7 +271,7 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                       placeholder="Analyst Name"
                       value={newNoteAuthor}
                       onChange={(e) => setNewNoteAuthor(e.target.value)}
-                      className="bg-white border border-[#DDE3EA] rounded-md px-2.5 py-1 text-xs text-[#252B33] w-44 shadow-subtle"
+                      className="bg-white border border-[#C7CDD3] rounded-md px-2.5 py-1 text-xs text-[#17191D] w-44 shadow-subtle"
                     />
                   </div>
                   <div className="flex gap-2">
@@ -280,11 +280,11 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                       placeholder="Add investigation observation or verification note..."
                       value={newNoteContent}
                       onChange={(e) => setNewNoteContent(e.target.value)}
-                      className="flex-1 bg-white border border-[#DDE3EA] rounded-md px-3 py-1.5 text-xs text-[#252B33] placeholder-[#94A3B8] focus:outline-none focus:border-[#1677C8] shadow-subtle"
+                      className="flex-1 bg-white border border-[#C7CDD3] rounded-md px-3 py-1.5 text-xs text-[#17191D] placeholder-[#555E69] focus:outline-none focus:border-[#17191D] shadow-subtle"
                     />
                     <button
                       type="submit"
-                      className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#1677C8] hover:bg-[#1366AC] text-white shadow-sm transition flex items-center gap-1"
+                      className="px-3 py-1.5 rounded-md text-xs font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-sm transition flex items-center gap-1"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Post</span>
@@ -294,21 +294,21 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
               </div>
 
               {/* Audit Trail Section */}
-              <div className="space-y-2 pt-3 border-t border-[#DDE3EA]">
+              <div className="space-y-2 pt-3 border-t border-[#C7CDD3]">
                 <div className="flex items-center gap-2">
                   <History className="w-4 h-4 text-[#6B46C1]" />
-                  <h4 className="text-xs font-bold text-[#252B33] uppercase tracking-wider">
+                  <h4 className="text-xs font-bold text-[#17191D] uppercase tracking-wider">
                     Hash-Chained Case Audit Trail
                   </h4>
                 </div>
 
                 <div className="space-y-1.5 max-h-36 overflow-y-auto font-mono text-[11px]">
                   {activeCaseDetail.audit_logs?.map((au) => (
-                    <div key={au.id} className="p-2 rounded bg-[#F8FAFC] border border-[#DDE3EA] flex items-center justify-between text-[#657180]">
+                    <div key={au.id} className="p-2 rounded bg-[#F4F6F8] border border-[#C7CDD3] flex items-center justify-between text-[#555E69]">
                       <div>
-                        <span className="text-[#1677C8] font-semibold">{au.action}</span>: {au.details}
+                        <span className="text-[#17191D] font-semibold">{au.action}</span>: {au.details}
                       </div>
-                      <span className="text-[10px] text-[#94A3B8] shrink-0 ml-2">
+                      <span className="text-[10px] text-[#555E69] shrink-0 ml-2">
                         {au.performed_by} • {au.timestamp?.substring(11, 19)}
                       </span>
                     </div>
@@ -317,7 +317,7 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
               </div>
             </>
           ) : (
-            <div className="py-20 text-center text-[#657180] text-xs">
+            <div className="py-20 text-center text-[#555E69] text-xs">
               Select an investigation case to view details and audit logs.
             </div>
           )}
@@ -326,29 +326,29 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
 
       {/* New Case Modal */}
       {showNewCaseModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-          <div className="bg-white border border-[#DDE3EA] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
-            <h3 className="text-base font-bold text-[#252B33]">Create New Investigation Case</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#46515C]/30 backdrop-blur-[2px]">
+          <div className="bg-white border border-[#C7CDD3] rounded-2xl w-full max-w-md p-5 space-y-4 shadow-2xl">
+            <h3 className="text-base font-bold text-[#17191D]">Create New Investigation Case</h3>
             
             <form onSubmit={handleCreateCase} className="space-y-3 text-xs">
               <div>
-                <label className="block text-[#657180] mb-1 font-medium">Case Title</label>
+                <label className="block text-[#555E69] mb-1 font-medium">Case Title</label>
                 <input
                   type="text"
                   required
                   placeholder="e.g. Host WORKSTATION-04 Compromise"
                   value={newCaseTitle}
                   onChange={(e) => setNewCaseTitle(e.target.value)}
-                  className="w-full bg-white border border-[#DDE3EA] rounded-md p-2 text-[#252B33] shadow-subtle focus:border-[#1677C8]"
+                  className="w-full bg-white border border-[#C7CDD3] rounded-md p-2 text-[#17191D] shadow-subtle focus:border-[#17191D]"
                 />
               </div>
 
               <div>
-                <label className="block text-[#657180] mb-1 font-medium">Severity</label>
+                <label className="block text-[#555E69] mb-1 font-medium">Severity</label>
                 <select
                   value={newCaseSeverity}
                   onChange={(e) => setNewCaseSeverity(e.target.value)}
-                  className="w-full bg-white border border-[#DDE3EA] rounded-md p-2 text-[#252B33] shadow-subtle focus:border-[#1677C8]"
+                  className="w-full bg-white border border-[#C7CDD3] rounded-md p-2 text-[#17191D] shadow-subtle focus:border-[#17191D]"
                 >
                   <option value="Critical">Critical</option>
                   <option value="High">High</option>
@@ -358,22 +358,22 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
               </div>
 
               <div>
-                <label className="block text-[#657180] mb-1 font-medium">Investigation Scope / Summary</label>
+                <label className="block text-[#555E69] mb-1 font-medium">Investigation Scope / Summary</label>
                 <textarea
                   rows="3"
                   placeholder="Describe initial hypotheses, scope of triage, and affected assets..."
                   value={newCaseSummary}
                   onChange={(e) => setNewCaseSummary(e.target.value)}
-                  className="w-full bg-white border border-[#DDE3EA] rounded-md p-2 text-[#252B33] shadow-subtle focus:border-[#1677C8]"
+                  className="w-full bg-white border border-[#C7CDD3] rounded-md p-2 text-[#17191D] shadow-subtle focus:border-[#17191D]"
                 />
               </div>
 
               {alerts && alerts.length > 0 && (
                 <div>
-                  <label className="block text-[#657180] mb-1 font-medium">Link Alerts (Optional)</label>
-                  <div className="max-h-28 overflow-y-auto space-y-1 bg-[#F8FAFC] p-2 rounded-md border border-[#DDE3EA]">
+                  <label className="block text-[#555E69] mb-1 font-medium">Link Alerts (Optional)</label>
+                  <div className="max-h-28 overflow-y-auto space-y-1 bg-[#F4F6F8] p-2 rounded-md border border-[#C7CDD3]">
                     {alerts.map(a => (
-                      <label key={a.id} className="flex items-center gap-2 cursor-pointer text-[#475569]">
+                      <label key={a.id} className="flex items-center gap-2 cursor-pointer text-[#555E69]">
                         <input
                           type="checkbox"
                           checked={selectedAlertIds.includes(a.id)}
@@ -382,7 +382,7 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                             else setSelectedAlertIds(selectedAlertIds.filter(id => id !== a.id));
                           }}
                         />
-                        <span className="font-mono text-[10px] text-[#1677C8] font-semibold">{a.id}</span>
+                        <span className="font-mono text-[10px] text-[#17191D] font-semibold">{a.id}</span>
                         <span className="truncate">{a.title}</span>
                       </label>
                     ))}
@@ -390,17 +390,17 @@ export default function CaseManagement({ cases, onRefreshCases, alerts, onSelect
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#DDE3EA]">
+              <div className="flex items-center justify-end gap-2 pt-2 border-t border-[#C7CDD3]">
                 <button
                   type="button"
                   onClick={() => setShowNewCaseModal(false)}
-                  className="px-3 py-1.5 rounded-md text-[#657180] hover:text-[#252B33]"
+                  className="px-3 py-1.5 rounded-md text-[#555E69] hover:text-[#17191D]"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded-md font-semibold bg-[#1677C8] hover:bg-[#1366AC] text-white shadow-sm"
+                  className="px-4 py-1.5 rounded-md font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white shadow-sm"
                 >
                   Create Case
                 </button>

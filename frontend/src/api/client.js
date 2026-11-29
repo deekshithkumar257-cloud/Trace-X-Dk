@@ -1,9 +1,18 @@
-const API_BASE = '/api';
+const RAW_API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
+const API_BASE = RAW_API_ORIGIN ? `${RAW_API_ORIGIN}/api` : '/api';
 
 export const apiClient = {
   async getHealth() {
     const res = await fetch(`${API_BASE}/health`);
+    if (!res.ok) throw new Error('Backend health check failed');
     return res.json();
+  },
+
+  async getReady() {
+    const res = await fetch(`${API_BASE}/ready`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.database || 'Backend readiness check failed');
+    return data;
   },
 
   async getStats() {

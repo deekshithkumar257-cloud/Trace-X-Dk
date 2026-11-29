@@ -48,8 +48,8 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
       ],
       defaultTarget: 'm.vasquez',
       icon: Lock,
-      color: '#1677C8',
-      bg: '#EAF3FB',
+      color: '#17191D',
+      bg: '#F4F6F8',
       playbookId: 'revoke_tokens',
     },
     {
@@ -99,8 +99,8 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
       ],
       defaultTarget: '203.0.113.88',
       icon: Globe,
-      color: '#C53030',
-      bg: '#FEF2F2',
+      color: '#B9162D',
+      bg: '#FCE8EC',
       playbookId: 'block_ip',
     },
     {
@@ -117,7 +117,7 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
       defaultTarget: 'PROD-DB01',
       icon: Terminal,
       color: '#16A34A',
-      bg: '#ECFDF5',
+      bg: '#F4F6F8',
       playbookId: 'snapshot_memory',
     },
   ];
@@ -164,39 +164,39 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm">
-      <div className="bg-white border border-[#DDE3EA] rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col text-[#252B33]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#46515C]/30 backdrop-blur-[2px]">
+      <div className="bg-white border border-[#C7CDD3] rounded-2xl w-full max-w-3xl overflow-hidden shadow-2xl flex flex-col text-[#17191D]">
         {/* Header */}
-        <div className="p-5 border-b border-[#DDE3EA] flex items-center justify-between">
+        <div className="p-5 border-b border-[#C7CDD3] flex items-center justify-between">
           <div className="flex items-center gap-2.5">
-            <div className="p-2 rounded-lg bg-[#EAF3FB] text-[#1677C8]">
+            <div className="p-2 rounded-lg bg-[#F4F6F8] text-[#17191D]">
               <BookOpen className="w-5 h-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-[#252B33] tracking-tight">
+              <h2 className="text-base font-bold text-[#17191D] tracking-tight">
                 Recommended Investigation Steps
               </h2>
-              <p className="text-xs text-[#657180]">
+              <p className="text-xs text-[#555E69]">
                 Guided steps to help you understand and respond to suspicious activity.
               </p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="p-1.5 rounded-md text-[#657180] hover:text-[#252B33] bg-[#F0F3F6] hover:bg-[#E2E8F0] transition"
+            className="p-1.5 rounded-md text-[#555E69] hover:text-[#17191D] bg-[#F4F6F8] hover:bg-[#C7CDD3] transition"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Tabs */}
-        <div className="px-5 pt-3 border-b border-[#DDE3EA] flex gap-4 text-xs font-medium">
+        <div className="px-5 pt-3 border-b border-[#C7CDD3] flex gap-4 text-xs font-medium">
           <button
             onClick={() => setActiveTab('steps')}
             className={`pb-2.5 border-b-2 transition ${
               activeTab === 'steps'
-                ? 'border-[#1677C8] text-[#1677C8] font-semibold'
-                : 'border-transparent text-[#657180] hover:text-[#252B33]'
+                ? 'border-[#17191D] text-[#17191D] font-semibold'
+                : 'border-transparent text-[#555E69] hover:text-[#17191D]'
             }`}
           >
             Investigation Steps
@@ -205,8 +205,8 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
             onClick={() => setActiveTab('history')}
             className={`pb-2.5 border-b-2 transition ${
               activeTab === 'history'
-                ? 'border-[#1677C8] text-[#1677C8] font-semibold'
-                : 'border-transparent text-[#657180] hover:text-[#252B33]'
+                ? 'border-[#17191D] text-[#17191D] font-semibold'
+                : 'border-transparent text-[#555E69] hover:text-[#17191D]'
             }`}
           >
             Simulation Audit Log
@@ -238,18 +238,18 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
                       }}
                       className={`p-3 rounded-xl border text-left transition-all ${
                         isSelected
-                          ? 'ring-2 ring-offset-1 ring-[#1677C8] border-[#1677C8]'
-                          : 'border-[#DDE3EA] bg-[#F8FAFC] hover:border-[#1677C8]/50 hover:bg-white'
+                          ? 'ring-2 ring-offset-1 ring-[#E51B36] border-[#17191D]'
+                          : 'border-[#C7CDD3] bg-[#F4F6F8] hover:border-[#17191D]/50 hover:bg-white'
                       }`}
                       style={{ backgroundColor: isSelected ? step.bg : undefined }}
                     >
                       <div className="flex items-center justify-between mb-1.5">
-                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-[#475569] border border-[#DDE3EA] font-semibold">
+                        <span className="text-[10px] font-mono px-1.5 py-0.5 rounded bg-white text-[#555E69] border border-[#C7CDD3] font-semibold">
                           {step.category}
                         </span>
                         <Icon className="w-4 h-4" style={{ color: step.color }} />
                       </div>
-                      <h4 className="font-bold text-[#252B33] text-[11px] leading-snug">{step.title}</h4>
+                      <h4 className="font-bold text-[#17191D] text-[11px] leading-snug">{step.title}</h4>
                     </button>
                   );
                 })}
@@ -257,28 +257,28 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
 
               {/* Detail panel for selected step */}
               {active && (
-                <div className="rounded-xl border border-[#DDE3EA] overflow-hidden">
+                <div className="rounded-xl border border-[#C7CDD3] overflow-hidden">
                   {/* Step header */}
-                  <div className="px-4 py-3 flex items-center gap-2 border-b border-[#DDE3EA]" style={{ backgroundColor: active.bg }}>
+                  <div className="px-4 py-3 flex items-center gap-2 border-b border-[#C7CDD3]" style={{ backgroundColor: active.bg }}>
                     <active.icon className="w-4 h-4 shrink-0" style={{ color: active.color }} />
-                    <span className="font-bold text-[#252B33]">{active.title}</span>
+                    <span className="font-bold text-[#17191D]">{active.title}</span>
                   </div>
                   <div className="p-4 space-y-4 bg-white">
                     {/* Plain-English explanation */}
                     <div className="space-y-1">
-                      <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">What this step does</p>
-                      <p className="text-xs text-[#252B33] leading-relaxed">{active.whatItDoes}</p>
+                      <p className="text-[11px] font-semibold text-[#555E69] uppercase tracking-wider">What this step does</p>
+                      <p className="text-xs text-[#17191D] leading-relaxed">{active.whatItDoes}</p>
                     </div>
                     <div className="space-y-1">
-                      <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">Why it matters</p>
-                      <p className="text-xs text-[#252B33] leading-relaxed">{active.whyItMatters}</p>
+                      <p className="text-[11px] font-semibold text-[#555E69] uppercase tracking-wider">Why it matters</p>
+                      <p className="text-xs text-[#17191D] leading-relaxed">{active.whyItMatters}</p>
                     </div>
                     <div className="space-y-1.5">
-                      <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">Things to check</p>
+                      <p className="text-[11px] font-semibold text-[#555E69] uppercase tracking-wider">Things to check</p>
                       <ul className="space-y-1">
                         {active.checkThese.map((c, i) => (
-                          <li key={i} className="flex items-start gap-2 text-xs text-[#252B33]">
-                            <ChevronRight className="w-3 h-3 mt-0.5 shrink-0 text-[#1677C8]" />
+                          <li key={i} className="flex items-start gap-2 text-xs text-[#17191D]">
+                            <ChevronRight className="w-3 h-3 mt-0.5 shrink-0 text-[#17191D]" />
                             {c}
                           </li>
                         ))}
@@ -286,34 +286,34 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
                     </div>
 
                     {/* Simulate action */}
-                    <div className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] space-y-2.5">
-                      <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">Run Simulation (Sandbox)</p>
+                    <div className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] space-y-2.5">
+                      <p className="text-[11px] font-semibold text-[#555E69] uppercase tracking-wider">Run Simulation (Sandbox)</p>
                       <div className="flex gap-2">
                         <input
                           type="text"
                           value={target}
                           onChange={(e) => setTarget(e.target.value)}
                           placeholder="Target (username, host, or IP)"
-                          className="flex-1 bg-white border border-[#DDE3EA] rounded-md px-3 py-1.5 text-xs text-[#252B33] font-mono focus:outline-none focus:border-[#1677C8]"
+                          className="flex-1 bg-white border border-[#C7CDD3] rounded-md px-3 py-1.5 text-xs text-[#17191D] font-mono focus:outline-none focus:border-[#17191D]"
                         />
                         <button
                           onClick={handleSimulate}
                           disabled={loading || !target.trim()}
-                          className="px-3 py-1.5 rounded-md font-semibold bg-[#1677C8] hover:bg-[#1366AC] text-white transition disabled:opacity-50 shrink-0"
+                          className="px-3 py-1.5 rounded-md font-semibold bg-[#E51B36] hover:bg-[#B9162D] text-white transition disabled:opacity-50 shrink-0"
                         >
                           {loading ? 'Running…' : 'Simulate'}
                         </button>
                       </div>
 
-                      {/* Console output */}
+                      {/* Console output (Light White SOC Panel) */}
                       {consoleLog.length > 0 && (
-                        <div className="rounded-lg bg-[#1B232D] p-3 font-mono text-[11px] space-y-1 max-h-24 overflow-y-auto">
+                        <div className="rounded-lg bg-[#FFFFFF] border border-[#C7CDD3] p-3 font-mono text-[11px] space-y-1 max-h-24 overflow-y-auto">
                           {consoleLog.map((log, i) => (
                             <div key={i} className="flex items-start gap-2">
-                              <span className="text-[#475569] shrink-0">[{log.timestamp}]</span>
+                              <span className="text-[#555E69] shrink-0">[{log.timestamp}]</span>
                               <span className={
-                                log.type === 'success' ? 'text-[#4ADE80]' :
-                                log.type === 'error' ? 'text-[#F87171]' : 'text-[#CBD5E1]'
+                                log.type === 'success' ? 'text-[#16A34A] font-semibold' :
+                                log.type === 'error' ? 'text-[#B9162D] font-semibold' : 'text-[#46515C]'
                               }>{log.text}</span>
                             </div>
                           ))}
@@ -323,11 +323,11 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
 
                     {/* Outcome selection */}
                     <div className="space-y-2">
-                      <p className="text-[11px] font-semibold text-[#475569] uppercase tracking-wider">What did you find?</p>
+                      <p className="text-[11px] font-semibold text-[#555E69] uppercase tracking-wider">What did you find?</p>
                       <div className="flex gap-2">
                         {[
-                          { id: 'suspicious', label: 'Suspicious', icon: AlertTriangle, color: '#C53030', bg: '#FEF2F2' },
-                          { id: 'benign', label: 'Likely Benign', icon: ThumbsUp, color: '#16A34A', bg: '#ECFDF5' },
+                          { id: 'suspicious', label: 'Suspicious', icon: AlertTriangle, color: '#B9162D', bg: '#FCE8EC' },
+                          { id: 'benign', label: 'Likely Benign', icon: ThumbsUp, color: '#16A34A', bg: '#F4F6F8' },
                           { id: 'inconclusive', label: 'Inconclusive', icon: HelpCircle, color: '#D69E2E', bg: '#FEFCBF' },
                         ].map(opt => {
                           const Icon = opt.icon;
@@ -338,9 +338,9 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
                               onClick={() => setOutcome(opt.id)}
                               className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-lg border text-[11px] font-semibold transition"
                               style={{
-                                backgroundColor: isActive ? opt.bg : '#F8FAFC',
-                                borderColor: isActive ? opt.color : '#DDE3EA',
-                                color: isActive ? opt.color : '#657180',
+                                backgroundColor: isActive ? opt.bg : '#F4F6F8',
+                                borderColor: isActive ? opt.color : '#C7CDD3',
+                                color: isActive ? opt.color : '#555E69',
                               }}
                             >
                               <Icon className="w-3.5 h-3.5" />
@@ -350,12 +350,12 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
                         })}
                       </div>
                       {outcome === 'suspicious' && (
-                        <p className="text-[11px] text-[#C53030] bg-[#FEF2F2] rounded-lg p-2.5 border border-red-200">
+                        <p className="text-[11px] text-[#B9162D] bg-[#FCE8EC] rounded-lg p-2.5 border border-red-200">
                           <strong>Next:</strong> Open the Alert Detail panel to gather more evidence, then save your findings to a Case for escalation.
                         </p>
                       )}
                       {outcome === 'benign' && (
-                        <p className="text-[11px] text-[#16A34A] bg-[#ECFDF5] rounded-lg p-2.5 border border-emerald-200">
+                        <p className="text-[11px] text-[#16A34A] bg-[#F4F6F8] rounded-lg p-2.5 border border-emerald-200">
                           <strong>Good.</strong> Document the reason it is benign in your Case notes so future analysts do not re-investigate the same event.
                         </p>
                       )}
@@ -370,7 +370,7 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
               )}
 
               {!active && (
-                <div className="text-center py-8 text-[#94A3B8] text-xs italic">
+                <div className="text-center py-8 text-[#555E69] text-xs italic">
                   Select an investigation step above to see guidance and run a simulation.
                 </div>
               )}
@@ -379,18 +379,18 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
             /* Audit log tab */
             <div className="space-y-2">
               {history.length === 0 ? (
-                <div className="text-center py-8 text-[#657180] text-xs">
+                <div className="text-center py-8 text-[#555E69] text-xs">
                   No simulation steps recorded yet.
                 </div>
               ) : (
                 history.map((h) => (
-                  <div key={h.id} className="p-3 rounded-lg bg-[#F8FAFC] border border-[#DDE3EA] text-xs space-y-1">
+                  <div key={h.id} className="p-3 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-xs space-y-1">
                     <div className="flex items-center justify-between font-mono text-[10px]">
-                      <span className="text-[#1677C8] font-bold">{h.action_name} &rarr; {h.target}</span>
-                      <span className="text-[#657180]">{h.timestamp?.substring(11, 19)}</span>
+                      <span className="text-[#17191D] font-bold">{h.action_name} &rarr; {h.target}</span>
+                      <span className="text-[#555E69]">{h.timestamp?.substring(11, 19)}</span>
                     </div>
-                    <p className="text-[#252B33] font-mono text-[11px]">{h.simulation_result}</p>
-                    <div className="text-[10px] text-[#657180] font-mono">
+                    <p className="text-[#17191D] font-mono text-[11px]">{h.simulation_result}</p>
+                    <div className="text-[10px] text-[#555E69] font-mono">
                       Operator: {h.performed_by} &bull; Status: {h.status}
                     </div>
                   </div>
@@ -400,10 +400,10 @@ export default function PlaybooksModal({ isOpen, onClose, defaultTarget }) {
           )}
 
           {/* Sandbox disclaimer */}
-          <div className="p-2.5 rounded-lg bg-[#EAF3FB] border border-[#BFDBFE] text-[10px] text-[#475569] flex items-center gap-2">
-            <Shield className="w-3.5 h-3.5 text-[#1677C8] shrink-0" />
+          <div className="p-2.5 rounded-lg bg-[#F4F6F8] border border-[#C7CDD3] text-[10px] text-[#555E69] flex items-center gap-2">
+            <Shield className="w-3.5 h-3.5 text-[#17191D] shrink-0" />
             <span>
-              <strong className="text-[#1677C8]">Simulation only.</strong> No real accounts are locked, no machines are isolated, and no network changes are made. All actions are recorded for demonstration purposes.
+              <strong className="text-[#17191D]">Simulation only.</strong> No real accounts are locked, no machines are isolated, and no network changes are made. All actions are recorded for demonstration purposes.
             </span>
           </div>
         </div>
