@@ -20,7 +20,7 @@ import EventTimeline from './components/EventTimeline';
 import SocSimulator from './components/SocSimulator';
 import ReportsView from './components/ReportsView';
 import SettingsView from './components/SettingsView';
-import { SocErrorBanner } from './components/ui/SocPrimitives';
+import { SocErrorBanner, SocSuccessBanner } from './components/ui/SocPrimitives';
 import { apiClient } from './api/client';
 
 const PATH_TO_TAB = {
@@ -67,7 +67,9 @@ function getInitialTabFromUrl() {
 export default function App() {
   const [activeTab, setActiveTabState] = useState(getInitialTabFromUrl);
   const [loading, setLoading] = useState(false);
+  const [loadingDemo, setLoadingDemo] = useState(false);
   const [error, setError] = useState(null);
+  const [statusToast, setStatusToast] = useState(null);
   const [apiHealthy, setApiHealthy] = useState(true);
 
   // Core Data State
@@ -110,7 +112,7 @@ export default function App() {
   }, []);
 
   // Fetch all core SOC telemetry
-  const refreshAllData = useCallback(async () => {
+  const refreshAllData = useCallback(async ({ resetSelection = false } = {}) => {
     setLoading(true);
     setError(null);
     try {
@@ -129,18 +131,31 @@ export default function App() {
       setCases(casesRes.cases || []);
       setRulesCount(rulesRes?.rules?.length || 0);
 
-      if (activeIncident) {
-        const updatedIncident = fetchedAlerts.find((a) => a.id === activeIncident.id);
-        if (updatedIncident) setActiveIncident(updatedIncident);
-      } else if (fetchedAlerts.length > 0) {
-        setActiveIncident(fetchedAlerts[0]);
-      }
+      if (fetchedAlerts.length === 0) {
+        setActiveIncident(null);
+        setSelectedAlert(null);
+      } else {
+        const matchedIncident = !resetSelection && activeIncident
+          ? fetchedAlerts.find((a) => a.id === activeIncident.id)
+          : null;
+        const targetIncident = matchedIncident || fetchedAlerts[0];
+        try {
+          const hydrated = await apiClient.getAlertById(targetIncident.id);
+          setActiveIncident(hydrated);
+        } catch {
+          setActiveIncident(targetIncident);
+        }
 
-      if (selectedAlert) {
-        const refreshed = fetchedAlerts.find((a) => a.id === selectedAlert.id);
-        if (refreshed) {
-          const detail = await apiClient.getAlertById(refreshed.id);
-          setSelectedAlert(detail);
+        if (resetSelection) {
+          setSelectedAlert(null);
+        } else if (selectedAlert) {
+          const refreshed = fetchedAlerts.find((a) => a.id === selectedAlert.id);
+          if (refreshed) {
+            const detail = await apiClient.getAlertById(refreshed.id);
+            setSelectedAlert(detail);
+          } else {
+            setSelectedAlert(null);
+          }
         }
       }
     } catch (err) {
@@ -189,44 +204,67 @@ export default function App() {
   };
 
   const handleResetDemo = async () => {
+    if (loadingDemo) return;
+    setLoadingDemo(true);
     setLoading(true);
+    setError(null);
+    setStatusToast(null);
     try {
-      await apiClient.resetDemo();
-      await refreshAllData();
+      const res = await apiClient.resetDemo();
+      await refreshAllData({ resetSelection: true });
+      const evCount = res?.events_count ?? 16;
+      const alCount = res?.alerts_count ?? 5;
+      setStatusToast(`Demo dataset loaded: ${evCount} telemetry events and ${alCount} correlated alerts ready.`);
     } catch (err) {
-      alert('Reset failed: ' + err.message);
+      setApiHealthy(false);
+      setError(err.message || 'Failed to reset demo dataset');
     } finally {
       setLoading(false);
+      setLoadingDemo(false);
     }
   };
 
   const handleClearData = async () => {
     setLoading(true);
+    setError(null);
+    setStatusToast(null);
     try {
       await apiClient.clearData();
       setActiveIncident(null);
       setSelectedAlert(null);
-      await refreshAllData();
+      await refreshAllData({ resetSelection: true });
       setActiveTab('dashboard');
+      setStatusToast('Active telemetry cleared. Ready for log ingestion or demo scenario.');
     } catch (err) {
-      alert('Clear failed: ' + err.message);
+      setError(err.message || 'Failed to clear telemetry dataset');
     } finally {
       setLoading(false);
     }
   };
 
-  const handleLoadCanonical = async () => {
+  const handleLoadScenario = async (scenario = 'canonical') => {
+    if (loadingDemo) return;
+    setLoadingDemo(true);
     setLoading(true);
+    setError(null);
+    setStatusToast(null);
     try {
-      await apiClient.loadSample('canonical');
-      await refreshAllData();
+      const res = await apiClient.loadSample(scenario);
+      await refreshAllData({ resetSelection: true });
       setActiveTab('dashboard');
+      const evCount = res?.events_count ?? 16;
+      const alCount = res?.alerts_count ?? 5;
+      setStatusToast(`Demo dataset loaded: ${evCount} telemetry events and ${alCount} correlated alerts ready.`);
     } catch (err) {
-      alert('Load failed: ' + err.message);
+      setApiHealthy(false);
+      setError(err.message || 'Failed to load demo scenario. Check FastAPI backend connection.');
     } finally {
       setLoading(false);
+      setLoadingDemo(false);
     }
   };
+
+  const handleLoadCanonical = () => handleLoadScenario('canonical');
 
   const handleCreateCaseFromAlert = async (alert) => {
     try {
@@ -264,6 +302,7 @@ export default function App() {
         onClearData={handleClearData}
         onOpenExport={() => setIsExportOpen(true)}
         loading={loading}
+        loadingDemo={loadingDemo}
         hasActiveData={(events?.length || 0) > 0}
         eventCount={events?.length || 0}
         apiHealthy={apiHealthy}
@@ -286,6 +325,7 @@ export default function App() {
         {/* Content Viewport */}
         <main className="flex-1 p-4 lg:p-5 overflow-y-auto max-h-[calc(100vh-56px)] bg-[#F4F6F8] space-y-4">
           <SocErrorBanner error={error} onRetry={refreshAllData} />
+          <SocSuccessBanner message={statusToast} onDismiss={() => setStatusToast(null)} />
 
           {activeTab === 'dashboard' && (
             <Dashboard
@@ -295,15 +335,13 @@ export default function App() {
               cases={cases}
               rulesCount={rulesCount}
               apiHealthy={apiHealthy}
+              loadingDemo={loadingDemo}
               onSelectAlert={handleSelectAlert}
               onOpenIncident={handleOpenIncident}
               onInspectEvent={handleInspectEvent}
               onNavigateTab={setActiveTab}
               onOpenUpload={() => setIsUploadOpen(true)}
-              onLoadScenario={async (scenario) => {
-                await apiClient.loadSample(scenario);
-                await refreshAllData();
-              }}
+              onLoadScenario={handleLoadScenario}
             />
           )}
 
@@ -399,6 +437,7 @@ export default function App() {
               onOpenExport={() => setIsExportOpen(true)}
               onOpenUpload={() => setIsUploadOpen(true)}
               onLoadCanonical={handleLoadCanonical}
+              loadingDemo={loadingDemo}
             />
           )}
 

@@ -410,7 +410,8 @@ export default function TracebackGraph({
   onNavigateTab = null,
   onOpenExport = null,
   onOpenUpload = null,
-  onLoadCanonical = null
+  onLoadCanonical = null,
+  loadingDemo = false,
 }) {
   // Navigation Tabs: 'stages' (default compact progression) | 'flowchart' | 'evidence' | 'timeline' | 'summary'
   const [activeTab, setActiveTab] = useState('stages');
@@ -967,11 +968,13 @@ export default function TracebackGraph({
           )}
           {onLoadCanonical && (
             <button
+              type="button"
               onClick={onLoadCanonical}
-              className="px-4 py-2 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition"
+              disabled={loadingDemo}
+              className="px-4 py-2 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <RefreshCw className="w-4 h-4 text-[#16A34A]" />
-              <span>Load Canonical Demo</span>
+              <RefreshCw className={`w-4 h-4 text-[#16A34A] ${loadingDemo ? 'animate-spin' : ''}`} />
+              <span>{loadingDemo ? 'Loading Demo Data...' : 'Load Canonical Demo'}</span>
             </button>
           )}
         </div>

@@ -1,6 +1,21 @@
 const RAW_API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const API_BASE = RAW_API_ORIGIN ? `${RAW_API_ORIGIN}/api` : '/api';
 
+async function parseErrorDetail(res, fallbackMessage) {
+  try {
+    const text = await res.text();
+    if (!text) return `${fallbackMessage} (HTTP ${res.status})`;
+    try {
+      const data = JSON.parse(text);
+      return data.detail || data.message || `${fallbackMessage} (HTTP ${res.status})`;
+    } catch {
+      return `${fallbackMessage} (HTTP ${res.status})`;
+    }
+  } catch {
+    return `${fallbackMessage} (HTTP ${res.status})`;
+  }
+}
+
 export const apiClient = {
   async getHealth() {
     const res = await fetch(`${API_BASE}/health`);
@@ -82,13 +97,16 @@ export const apiClient = {
 
   async resetDemo() {
     const res = await fetch(`${API_BASE}/reset-demo`, { method: 'POST' });
-    if (!res.ok) throw new Error('Failed to reset demo dataset');
+    if (!res.ok) throw new Error(await parseErrorDetail(res, 'Failed to reset demo dataset'));
     return res.json();
   },
 
-  async loadSample(scenario) {
-    const res = await fetch(`${API_BASE}/load-sample/${scenario}`, { method: 'POST' });
-    if (!res.ok) throw new Error(`Failed to load ${scenario} scenario`);
+  async loadSample(scenario = 'canonical') {
+    const res = await fetch(`${API_BASE}/load-sample/${encodeURIComponent(scenario)}`, {
+      method: 'POST',
+      headers: { Accept: 'application/json' },
+    });
+    if (!res.ok) throw new Error(await parseErrorDetail(res, `Failed to load ${scenario} scenario`));
     return res.json();
   },
 

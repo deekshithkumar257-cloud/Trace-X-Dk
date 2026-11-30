@@ -333,14 +333,31 @@ export function SocLoadingState({ message = 'Loading telemetry from backend...' 
 export function SocErrorBanner({ error, onRetry }) {
   if (!error) return null;
   return (
-    <div className="p-3 rounded-lg bg-[#FCE8EC] border border-[#E51B36]/40 text-[#B9162D] text-xs flex items-center justify-between gap-3 shadow-subtle">
+    <div className="p-3 rounded-lg bg-[#FCE8EC] border border-[#E51B36]/40 text-[#B9162D] text-xs flex items-center justify-between gap-3 shadow-subtle" role="alert">
       <div className="flex items-center gap-2">
         <AlertCircle className="w-4 h-4 text-[#E51B36] shrink-0" />
-        <span>Backend API Warning: {error}. Verify backend connectivity.</span>
+        <span>Backend API Warning: {error}. Verify FastAPI backend connectivity and retry.</span>
       </div>
       {onRetry && (
         <SocButton variant="primary" size="sm" onClick={onRetry}>
           Retry Connection
+        </SocButton>
+      )}
+    </div>
+  );
+}
+
+export function SocSuccessBanner({ message, onDismiss }) {
+  if (!message) return null;
+  return (
+    <div className="p-3 rounded-lg bg-[#E8F6ED] border border-[#16A34A]/40 text-[#16A34A] text-xs flex items-center justify-between gap-3 shadow-subtle" role="status">
+      <div className="flex items-center gap-2">
+        <CheckCircle2 className="w-4 h-4 text-[#16A34A] shrink-0" />
+        <span className="font-medium text-[#2D353F]">{message}</span>
+      </div>
+      {onDismiss && (
+        <SocButton variant="subtle" size="sm" onClick={onDismiss}>
+          Dismiss
         </SocButton>
       )}
     </div>

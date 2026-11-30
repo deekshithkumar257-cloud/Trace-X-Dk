@@ -52,7 +52,7 @@ ALLOWED_ORIGINS = [
     origin.strip()
     for origin in os.environ.get(
         "ALLOWED_ORIGINS",
-        "http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173,http://127.0.0.1:5173"
+        "http://localhost:5174,http://127.0.0.1:5174,http://localhost:5173,http://127.0.0.1:5173,http://localhost:4173,http://127.0.0.1:4173"
     ).split(",")
     if origin.strip()
 ]
@@ -61,13 +61,16 @@ ALLOWED_ORIGINS = [
 async def lifespan(app: FastAPI):
     # ── Startup ──────────────────────────────────────────────────────────────
     # Idempotent initialization that strictly preserves existing records,
-    # cases, notes, and audits. Never clears the database on normal startup.
+    # cases, notes, and audits. Never auto-seeds demo telemetry on startup.
     try:
         init_db()
+        if os.environ.get("TRACEX_CLEAN_START", "").strip().lower() in ("1", "true", "yes"):
+            clear_db()
+            logger.info("TRACEX_CLEAN_START enabled — telemetry and case tables cleared on startup.")
         ensure_stix_initialized()
         ensure_rules_initialized()
         save_sample_datasets()
-        logger.info("TraceX SOC backend started — database initialized (non-destructive).")
+        logger.info("TraceX SOC backend started — database initialized (0 demo auto-seeding).")
     except Exception as exc:  # pragma: no cover
         logger.error("Startup initialization error: %s", exc, exc_info=True)
         raise
@@ -149,8 +152,16 @@ def load_canonical_data():
             performed_by="Correlation Engine v2.4",
             timestamp=now
         )
+        cases_count = 1
     else:
         conn.close()
+        cases_count = existing_cases_cnt
+
+    return {
+        "events_count": len(canonical_events),
+        "alerts_count": len(alerts),
+        "cases_count": cases_count,
+    }
 
 # -----------------------------------------------------------------------------
 # Core Status, Health & Observability Endpoints
@@ -443,17 +454,22 @@ async def upload_log_file(
 
 @app.post("/api/reset-demo")
 def reset_demo():
-    load_canonical_data()
+    summary = load_canonical_data()
     return {
         "success": True,
-        "message": "Demo reset successfully to canonical brute force and lateral movement scenario."
+        "message": "Demo reset successfully to canonical brute force and lateral movement scenario.",
+        **summary,
     }
 
 @app.post("/api/load-sample/{scenario_name}")
 def load_sample_scenario(scenario_name: str):
     if scenario_name == "canonical":
-        load_canonical_data()
-        return {"success": True, "message": "Loaded Canonical Attack Scenario (Brute force + Lateral movement)."}
+        summary = load_canonical_data()
+        return {
+            "success": True,
+            "message": "Loaded Canonical Attack Scenario (Brute force + Lateral movement).",
+            **summary,
+        }
     elif scenario_name == "exfil":
         clear_active_telemetry()
         exfil_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), "datasets", "sample_data_exfiltration.json")
@@ -463,13 +479,25 @@ def load_sample_scenario(scenario_name: str):
         alerts = run_correlation_engine(events)
         for alert, event_ids in alerts:
             insert_alert(alert, event_ids)
-        return {"success": True, "message": "Loaded High-Volume Egress / Data Exfiltration scenario."}
+        return {
+            "success": True,
+            "message": "Loaded High-Volume Egress / Data Exfiltration scenario.",
+            "events_count": len(events),
+            "alerts_count": len(alerts),
+        }
     else:
-        load_canonical_data()
-        return {"success": True, "message": "Defaulted to Canonical scenario."}
+        summary = load_canonical_data()
+        return {
+            "success": True,
+            "message": "Defaulted to Canonical scenario.",
+            **summary,
+        }
 
 @app.post("/api/clear")
-def clear_telemetry():
+def clear_telemetry(include_cases: bool = Query(False)):
+    if include_cases:
+        clear_db()
+        return {"success": True, "message": "All active telemetry and investigation cases cleared successfully."}
     clear_active_telemetry()
     return {"success": True, "message": "Active telemetry cleared successfully."}
 

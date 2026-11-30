@@ -2,7 +2,7 @@ import React, { useMemo, useState } from 'react';
 import {
   ShieldAlert, AlertTriangle, CheckCircle2, Terminal, Shield,
   Upload, Zap, ArrowRight, Activity, FolderKanban, PieChart as PieChartIcon,
-  Clock, Server, Crosshair
+  Clock, Server, Crosshair, RefreshCw
 } from 'lucide-react';
 import {
   ResponsiveContainer, ComposedChart, BarChart, Bar, Line, XAxis, YAxis,
@@ -73,6 +73,7 @@ export default function Dashboard({
   cases = [],
   rulesCount = 0,
   apiHealthy = true,
+  loadingDemo = false,
   onSelectAlert,
   onOpenIncident,
   onInspectEvent,
@@ -256,13 +257,24 @@ export default function Dashboard({
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              <SocButton variant="primary" size="lg" onClick={onOpenUpload}>
+              <SocButton variant="primary" size="lg" onClick={onOpenUpload} disabled={loadingDemo}>
                 <Upload className="w-4 h-4" />
                 <span>Upload Log File</span>
               </SocButton>
-              <SocButton variant="secondary" size="lg" onClick={() => onLoadScenario('canonical')}>
-                <Zap className="w-4 h-4 text-[#E51B36]" />
-                <span>Load Demo Data</span>
+              <SocButton
+                type="button"
+                variant="secondary"
+                size="lg"
+                disabled={loadingDemo}
+                onClick={() => onLoadScenario && onLoadScenario('canonical')}
+                data-testid="load-demo-data-btn"
+              >
+                {loadingDemo ? (
+                  <RefreshCw className="w-4 h-4 text-[#E51B36] animate-spin" />
+                ) : (
+                  <Zap className="w-4 h-4 text-[#E51B36]" />
+                )}
+                <span>{loadingDemo ? 'Loading Demo Data...' : 'Load Demo Data'}</span>
               </SocButton>
             </div>
             <div className="pt-5 border-t border-[#DDE2E7] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">

@@ -1,7 +1,7 @@
 import React from 'react';
 import logoImg from '../assets/logo.png';
 import {
-  Upload, Zap, FileDown, Trash2, Menu, ShieldCheck, AlertCircle
+  Upload, Zap, FileDown, Trash2, Menu, ShieldCheck, AlertCircle, RefreshCw
 } from 'lucide-react';
 import { SeverityBadge, StatusBadge } from './ui/SocPrimitives';
 
@@ -32,6 +32,7 @@ export default function Navbar({
   onClearData,
   onOpenExport,
   loading,
+  loadingDemo = false,
   hasActiveData,
   eventCount = 0,
   apiHealthy = true,
@@ -143,12 +144,16 @@ export default function Navbar({
         <button
           type="button"
           onClick={onLoadCanonical}
-          disabled={loading}
-          className="hidden xl:inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] transition shadow-subtle disabled:opacity-50"
+          disabled={loading || loadingDemo}
+          className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] transition shadow-subtle disabled:opacity-50 disabled:cursor-not-allowed"
           title="Load canonical attack demonstration scenario"
         >
-          <Zap className="w-3.5 h-3.5 text-[#E51B36]" />
-          <span>Load Demo</span>
+          {loadingDemo ? (
+            <RefreshCw className="w-3.5 h-3.5 text-[#E51B36] animate-spin" />
+          ) : (
+            <Zap className="w-3.5 h-3.5 text-[#E51B36]" />
+          )}
+          <span className="hidden sm:inline">{loadingDemo ? 'Loading...' : 'Load Demo'}</span>
         </button>
 
         {hasActiveData && (
