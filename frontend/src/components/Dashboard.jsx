@@ -73,14 +73,17 @@ export default function Dashboard({
   cases = [],
   rulesCount = 0,
   apiHealthy = true,
+  isLoadingDemo = false,
   loadingDemo = false,
   onSelectAlert,
   onOpenIncident,
   onInspectEvent,
   onNavigateTab,
   onOpenUpload,
+  onLoadDemoData,
   onLoadScenario,
 }) {
+  const demoBusy = Boolean(isLoadingDemo || loadingDemo);
   const hasData = (events && events.length > 0) || (stats && stats.total_events > 0);
   const [activeSeverityIndex, setActiveSeverityIndex] = useState(null);
   const [hoveredSeverityIndex, setHoveredSeverityIndex] = useState(null);
@@ -257,7 +260,7 @@ export default function Dashboard({
               </p>
             </div>
             <div className="flex flex-col sm:flex-row items-center justify-center gap-2.5">
-              <SocButton variant="primary" size="lg" onClick={onOpenUpload} disabled={loadingDemo}>
+              <SocButton variant="primary" size="lg" onClick={onOpenUpload} disabled={demoBusy}>
                 <Upload className="w-4 h-4" />
                 <span>Upload Log File</span>
               </SocButton>
@@ -265,16 +268,16 @@ export default function Dashboard({
                 type="button"
                 variant="secondary"
                 size="lg"
-                disabled={loadingDemo}
-                onClick={() => onLoadScenario && onLoadScenario('canonical')}
+                disabled={demoBusy}
+                onClick={() => (onLoadDemoData ? onLoadDemoData('canonical') : onLoadScenario && onLoadScenario('canonical'))}
                 data-testid="load-demo-data-btn"
               >
-                {loadingDemo ? (
+                {demoBusy ? (
                   <RefreshCw className="w-4 h-4 text-[#E51B36] animate-spin" />
                 ) : (
                   <Zap className="w-4 h-4 text-[#E51B36]" />
                 )}
-                <span>{loadingDemo ? 'Loading Demo Data...' : 'Load Demo Data'}</span>
+                <span>{demoBusy ? 'Loading Demo...' : 'Load Demo Data'}</span>
               </SocButton>
             </div>
             <div className="pt-5 border-t border-[#DDE2E7] grid grid-cols-1 sm:grid-cols-3 gap-3 text-left">

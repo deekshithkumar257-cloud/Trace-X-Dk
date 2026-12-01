@@ -24,14 +24,14 @@ const VALIDATION_BADGE_STYLES = {
   'Not Assessed': 'bg-[#F4F6F8] text-[#555E69] border-[#C7CDD3]',
 };
 
-export default function MitreMatrix({ alerts = [] }) {
-  const [coverage, setCoverage] = useState(null);
-  const [versionsInfo, setVersionsInfo] = useState({ active_version: '20.1', versions: [] });
+export default function MitreMatrix({ alerts = [], mitreCache = null, onCacheMitre = null }) {
+  const [coverage, setCoverage] = useState(mitreCache?.coverage || null);
+  const [versionsInfo, setVersionsInfo] = useState(mitreCache?.versionsInfo || { active_version: '20.1', versions: [] });
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
 
   // Filters
-  const [selectedVersion, setSelectedVersion] = useState('');
+  const [selectedVersion, setSelectedVersion] = useState(mitreCache?.versionsInfo?.active_version || '');
   const [tacticFilter, setTacticFilter] = useState('ALL');
   const [platformFilter, setPlatformFilter] = useState('ALL');
   const [techniqueSearch, setTechniqueSearch] = useState('');
@@ -48,7 +48,23 @@ export default function MitreMatrix({ alerts = [] }) {
   const [importJsonText, setImportJsonText] = useState('');
   const [importStatus, setImportStatus] = useState('');
 
-  const loadMitreData = async (verOverride = selectedVersion) => {
+  const alertsKey = useMemo(
+    () => alerts.map((a) => `${a.id}:${a.mitre_version || ''}`).join(','),
+    [alerts]
+  );
+
+  const loadMitreData = async (verOverride = selectedVersion, forceRefresh = false) => {
+    const checkVer = verOverride || mitreCache?.versionsInfo?.active_version || 'active';
+    const cacheKey = `${checkVer}:${includeDeprecated}:${alertsKey}`;
+    if (!forceRefresh && mitreCache?.key === cacheKey && mitreCache.coverage) {
+      setVersionsInfo(mitreCache.versionsInfo || { active_version: '20.1', versions: [] });
+      setCoverage(mitreCache.coverage);
+      if (!selectedVersion && mitreCache.versionsInfo?.active_version) {
+        setSelectedVersion(mitreCache.versionsInfo.active_version);
+      }
+      return;
+    }
+
     setLoading(true);
     setError('');
     try {
@@ -61,8 +77,16 @@ export default function MitreMatrix({ alerts = [] }) {
       ]);
       setVersionsInfo(verData);
       setCoverage(covData);
+      const resolvedVer = verOverride || verData?.active_version || 'active';
       if (!selectedVersion && verData?.active_version) {
         setSelectedVersion(verData.active_version);
+      }
+      if (onCacheMitre) {
+        onCacheMitre({
+          key: `${resolvedVer}:${includeDeprecated}:${alertsKey}`,
+          versionsInfo: verData,
+          coverage: covData,
+        });
       }
     } catch (err) {
       setError(err.message || 'Failed to load STIX MITRE ATT&CK coverage');
@@ -72,14 +96,14 @@ export default function MitreMatrix({ alerts = [] }) {
   };
 
   useEffect(() => {
-    loadMitreData();
-  }, [alerts, includeDeprecated]);
+    loadMitreData(selectedVersion, false);
+  }, [alertsKey, includeDeprecated]);
 
   const handleVersionSwitch = async (ver) => {
     setSelectedVersion(ver);
     try {
       await apiClient.activateMitreVersion(ver);
-      await loadMitreData(ver);
+      await loadMitreData(ver, true);
     } catch (err) {
       setError(err.message);
     }
@@ -95,7 +119,7 @@ export default function MitreMatrix({ alerts = [] }) {
         `Imported ATT&CK v${res.version}: ${res.added_objects} added, ${res.updated_objects} updated, ${res.revoked_objects} revoked, ${res.deprecated_objects} deprecated.`
       );
       setSelectedVersion(res.version);
-      await loadMitreData(res.version);
+      await loadMitreData(res.version, true);
     } catch (err) {
       setImportStatus(`Error: ${err.message}`);
     }
@@ -241,7 +265,7 @@ export default function MitreMatrix({ alerts = [] }) {
 
             <button
               type="button"
-              onClick={() => loadMitreData()}
+              onClick={() => loadMitreData(selectedVersion, true)}
               className="p-1.5 rounded-md bg-[#F4F6F8] hover:bg-[#C7CDD3] border border-[#C7CDD3] text-[#555E69]"
               title="Refresh MITRE coverage"
             >
@@ -287,11 +311,10 @@ export default function MitreMatrix({ alerts = [] }) {
                 key={st}
                 type="button"
                 onClick={() => setCoverageStateFilter(active ? 'ALL' : st)}
-                className={`text-left p-2.5 rounded-lg border transition ${
-                  active
-                    ? 'ring-2 ring-[#E51B36] border-[#17191D] bg-[#F4F6F8]'
-                    : 'bg-[#F4F6F8] border-[#C7CDD3] hover:border-[#17191D]/50'
-                }`}
+                className={`text-left p-2.5 rounded-lg border transition ${active
+                  ? 'ring-2 ring-[#E51B36] border-[#17191D] bg-[#F4F6F8]'
+                  : 'bg-[#F4F6F8] border-[#C7CDD3] hover:border-[#17191D]/50'
+                  }`}
               >
                 <div className="text-lg font-mono font-bold text-[#17191D]">{count}</div>
                 <div className="text-[11px] font-medium text-[#555E69] leading-snug mt-0.5">{st}</div>
@@ -380,11 +403,10 @@ export default function MitreMatrix({ alerts = [] }) {
         {/* Catalogue Scope & Separation Disclosure */}
         {coverage?.coverage_scope && (
           <div
-            className={`p-3 rounded-lg border text-[11px] space-y-1.5 ${
-              coverage.coverage_scope.is_partial_subgraph
-                ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]'
-                : 'bg-[#F4F6F8] border-[#BBF7D0] text-[#14532D]'
-            }`}
+            className={`p-3 rounded-lg border text-[11px] space-y-1.5 ${coverage.coverage_scope.is_partial_subgraph
+              ? 'bg-[#FFFBEB] border-[#FDE68A] text-[#78350F]'
+              : 'bg-[#F4F6F8] border-[#BBF7D0] text-[#14532D]'
+              }`}
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <strong className={coverage.coverage_scope.is_partial_subgraph ? 'text-[#B45309]' : 'text-[#16A34A]'}>
@@ -459,9 +481,8 @@ export default function MitreMatrix({ alerts = [] }) {
             <div
               key={tech.id}
               onClick={() => setSelectedTechId(tech.id)}
-              className={`p-3.5 rounded-xl border cursor-pointer transition-all bg-white shadow-card ${
-                isSelected ? 'ring-2 ring-[#E51B36] border-[#17191D]' : 'border-[#C7CDD3] hover:border-[#17191D]/60'
-              }`}
+              className={`p-3.5 rounded-xl border cursor-pointer transition-all bg-white shadow-card ${isSelected ? 'ring-2 ring-[#E51B36] border-[#17191D]' : 'border-[#C7CDD3] hover:border-[#17191D]/60'
+                }`}
             >
               <div className="flex items-center justify-between gap-2 mb-1.5">
                 <div className="flex items-center gap-2">

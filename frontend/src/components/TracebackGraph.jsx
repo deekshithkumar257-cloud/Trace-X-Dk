@@ -405,14 +405,17 @@ export default function TracebackGraph({
   alerts = [], 
   events = [], 
   selectedAlert = null, 
+  preloadedAlert = null,
   onSelectAlert = null,
   onInspectEvent = null,
   onNavigateTab = null,
   onOpenExport = null,
   onOpenUpload = null,
   onLoadCanonical = null,
+  isLoadingDemo = false,
   loadingDemo = false,
 }) {
+  const demoBusy = Boolean(isLoadingDemo || loadingDemo);
   // Navigation Tabs: 'stages' (default compact progression) | 'flowchart' | 'evidence' | 'timeline' | 'summary'
   const [activeTab, setActiveTab] = useState('stages');
   const [activeAlertId, setActiveAlertId] = useState(selectedAlert?.id || alerts?.[0]?.id || '');
@@ -441,7 +444,7 @@ export default function TracebackGraph({
     }
   }, [selectedAlert, alerts, activeAlertId]);
 
-  // Fetch full supporting_events for the active alert (critical on >1000 event datasets)
+  // Fetch full supporting_events for the active alert (uses preloaded hydrated alert when available)
   useEffect(() => {
     let active = true;
     const targetId = activeAlertId || alerts?.[0]?.id;
@@ -449,11 +452,19 @@ export default function TracebackGraph({
       setDetailedAlert(null);
       return;
     }
+    if (selectedAlert?.id === targetId && Array.isArray(selectedAlert.supporting_events)) {
+      setDetailedAlert(selectedAlert);
+      return;
+    }
+    if (preloadedAlert?.id === targetId && Array.isArray(preloadedAlert.supporting_events)) {
+      setDetailedAlert(preloadedAlert);
+      return;
+    }
     apiClient.getAlertById(targetId)
       .then((res) => { if (active) setDetailedAlert(res); })
       .catch(() => { if (active) setDetailedAlert(null); });
     return () => { active = false; };
-  }, [activeAlertId, alerts]);
+  }, [activeAlertId, alerts, selectedAlert, preloadedAlert]);
 
   // Current active alert object
   const currentAlert = useMemo(() => {
@@ -969,12 +980,12 @@ export default function TracebackGraph({
           {onLoadCanonical && (
             <button
               type="button"
-              onClick={onLoadCanonical}
-              disabled={loadingDemo}
+              onClick={() => onLoadCanonical('canonical')}
+              disabled={demoBusy}
               className="px-4 py-2 rounded-xl bg-white border border-[#C7CDD3] hover:bg-[#F4F6F8] text-[#17191D] text-xs font-semibold flex items-center gap-1.5 shadow-sm transition disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              <RefreshCw className={`w-4 h-4 text-[#16A34A] ${loadingDemo ? 'animate-spin' : ''}`} />
-              <span>{loadingDemo ? 'Loading Demo Data...' : 'Load Canonical Demo'}</span>
+              <RefreshCw className={`w-4 h-4 text-[#16A34A] ${demoBusy ? 'animate-spin' : ''}`} />
+              <span>{demoBusy ? 'Loading Demo...' : 'Load Canonical Demo'}</span>
             </button>
           )}
         </div>

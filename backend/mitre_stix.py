@@ -193,8 +193,13 @@ def ensure_stix_initialized() -> Optional[str]:
         has_latest = LATEST_OFFICIAL_ATTACK_VERSION in versions_map
         if has_latest:
             vinfo = versions_map[LATEST_OFFICIAL_ATTACK_VERSION]
+            obj_rows_cnt = conn.execute(
+                "SELECT COUNT(*) FROM mitre_stix_objects WHERE version = ?",
+                (LATEST_OFFICIAL_ATTACK_VERSION,),
+            ).fetchone()[0]
             latest_is_full_official = (
                 int(vinfo.get("object_count") or 0) >= 1000
+                and obj_rows_cnt >= 1000
                 and (vinfo.get("source_namespace") or "mitre-official") == "mitre-official"
             )
         active_row = next((r for r in rows if r["is_active"]), None)

@@ -6,8 +6,10 @@ EVERY CLAIM IN A TRACEX INVESTIGATION REPORT MUST BE SUPPORTED BY THE ACTUAL EVE
 RULES, AND EVIDENCE USED TO GENERATE IT.
 """
 
+import hashlib
 import io
 import ipaddress
+import json
 import re
 from functools import lru_cache
 from typing import Any, Dict, List, Optional, Set, Tuple
@@ -57,6 +59,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": False,
             "is_public": False,
             "is_simulated": False,
+            "is_loopback": False,
             "note": "No IP address recorded in telemetry.",
         }
     clean = str(ip_str).strip()
@@ -70,6 +73,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": False,
             "is_public": False,
             "is_simulated": False,
+            "is_loopback": False,
             "note": "Value is not a syntactically valid IPv4/IPv6 address.",
         }
 
@@ -82,6 +86,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
                 "is_private": False,
                 "is_public": False,
                 "is_simulated": True,
+                "is_loopback": False,
                 "note": "Reserved documentation/simulation IP block (RFC 5737); not routable internet infrastructure.",
             }
     if ip_obj.is_loopback:
@@ -92,7 +97,8 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": True,
             "is_public": False,
             "is_simulated": False,
-            "note": "Local loopback interface (127.0.0.0/8 or ::1).",
+            "is_loopback": True,
+            "note": "Local loopback interface (127.0.0.0/8 or ::1); excluded from remote destinations.",
         }
     if ip_obj.is_link_local:
         return {
@@ -102,6 +108,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": True,
             "is_public": False,
             "is_simulated": False,
+            "is_loopback": False,
             "note": "Non-routable link-local address.",
         }
     if ip_obj in _CGNAT_NET:
@@ -112,6 +119,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": True,
             "is_public": False,
             "is_simulated": False,
+            "is_loopback": False,
             "note": "Shared transition / ISP NAT space; single IP may represent multiple subscribers.",
         }
     if ip_obj.is_private:
@@ -122,6 +130,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
             "is_private": True,
             "is_public": False,
             "is_simulated": False,
+            "is_loopback": False,
             "note": (
                 "RFC 1918 private internal address. Do NOT infer an external attacker "
                 "from this IP unless verified VPN/NAT ingress telemetry links it to an external session."
@@ -134,6 +143,7 @@ def classify_ip_address(ip_str: Optional[str]) -> Dict[str, Any]:
         "is_private": False,
         "is_public": True,
         "is_simulated": False,
+        "is_loopback": False,
         "note": "Publicly routable address space; corroborate with ASN/perimeter logs before external attribution.",
     }
 
@@ -286,32 +296,122 @@ def build_network_and_host_context(
     """
     Separates involved reporting host from targeted network endpoints and classifies
     all unique source and destination IPs observed in supporting events.
+    Explicitly separates:
+      - Authentication targets (e.g., AUTH-SRV01 / 10.0.1.50)
+      - Verified remote network connection destinations (non-loopback NETWORK events)
+      - Local process execution hosts & loopback addresses (excluded from remote targets)
     """
     src_ips_ordered: List[str] = []
     dst_ips_ordered: List[str] = []
     involved_hosts_ordered: List[str] = []
     remote_targets_ordered: List[str] = []
     local_dest_hosts_ordered: List[str] = []
+    loopback_ips: List[str] = []
+
+    auth_targets_map: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    net_dests_map: Dict[Tuple[str, str], Dict[str, Any]] = {}
+    proc_hosts_map: Dict[str, Dict[str, Any]] = {}
+    unsubstantiated_dests: List[Dict[str, Any]] = []
 
     for ev in supporting_events:
+        eid = str(ev.get("id") or "")
+        cat = str(ev.get("category") or "").upper()
+        raw_log = str(ev.get("raw_log") or "")
         sip = ev.get("source_ip")
+        dip = ev.get("dest_ip")
+        h = ev.get("host")
+        dh = ev.get("dest_host")
+        port = ev.get("port")
+        proto = ev.get("protocol")
+
         if sip and sip not in src_ips_ordered:
             src_ips_ordered.append(sip)
-        dip = ev.get("dest_ip")
         if dip and dip not in dst_ips_ordered:
             dst_ips_ordered.append(dip)
-        h = ev.get("host")
         if h and h not in involved_hosts_ordered:
             involved_hosts_ordered.append(h)
-        dh = ev.get("dest_host")
-        if dh:
+
+        dip_info = classify_ip_address(dip) if dip else None
+        if dip and dip_info and dip_info.get("is_loopback"):
+            if dip not in loopback_ips:
+                loopback_ips.append(dip)
+
+        if cat == "AUTHENTICATION":
+            key = (str(dh or ""), str(dip or ""))
+            if key[0] or key[1]:
+                entry = auth_targets_map.setdefault(key, {
+                    "host": dh or None,
+                    "ip": dip or None,
+                    "ip_info": dip_info,
+                    "supporting_event_ids": [],
+                    "ports": [],
+                    "raw_verified": bool((dip and dip in raw_log) or (dh and dh in raw_log)),
+                })
+                if eid and eid not in entry["supporting_event_ids"]:
+                    entry["supporting_event_ids"].append(eid)
+                if port and port not in entry["ports"]:
+                    entry["ports"].append(port)
+        elif cat == "NETWORK":
+            if dh and h and dh != h and dh not in remote_targets_ordered:
+                remote_targets_ordered.append(dh)
+            if dip and dip_info and not dip_info.get("is_loopback"):
+                key = (str(dh or ""), str(dip))
+                entry = net_dests_map.setdefault(key, {
+                    "host": dh or None,
+                    "ip": dip,
+                    "ip_info": dip_info,
+                    "supporting_event_ids": [],
+                    "ports": [],
+                    "protocols": [],
+                    "bytes_out": 0,
+                    "raw_ip_present": dip in raw_log,
+                    "raw_host_present": bool(dh and dh in raw_log),
+                    "host_mapping_verified": bool(dip in raw_log or (dh and dh in raw_log)),
+                })
+                if eid and eid not in entry["supporting_event_ids"]:
+                    entry["supporting_event_ids"].append(eid)
+                if port and port not in entry["ports"]:
+                    entry["ports"].append(port)
+                if proto and proto not in entry["protocols"]:
+                    entry["protocols"].append(proto)
+                entry["bytes_out"] += int(ev.get("bytes_out") or 0)
+            elif dip and dip_info and dip_info.get("is_loopback"):
+                unsubstantiated_dests.append({
+                    "ip": dip,
+                    "host": dh,
+                    "event_id": eid,
+                    "reason": "Loopback address excluded from remote destinations.",
+                })
+        elif cat in ("SYSTEM", "PROCESS"):
+            if h:
+                pe = proc_hosts_map.setdefault(str(h), {
+                    "host": str(h),
+                    "supporting_event_ids": [],
+                    "event_types": [],
+                })
+                if eid and eid not in pe["supporting_event_ids"]:
+                    pe["supporting_event_ids"].append(eid)
+                et = ev.get("event_type")
+                if et and et not in pe["event_types"]:
+                    pe["event_types"].append(et)
+            if dh and (not h or dh == h) and dh not in local_dest_hosts_ordered:
+                local_dest_hosts_ordered.append(dh)
+            if dip and (not dip_info or not dip_info.get("is_loopback")):
+                unsubstantiated_dests.append({
+                    "ip": dip,
+                    "host": dh,
+                    "event_id": eid,
+                    "reason": f"Destination IP recorded on non-NETWORK ({cat}) event.",
+                })
+
+        if dh and cat != "AUTHENTICATION":
             if h and dh != h:
                 if dh not in remote_targets_ordered:
                     remote_targets_ordered.append(dh)
             elif dh not in local_dest_hosts_ordered:
                 local_dest_hosts_ordered.append(dh)
 
-    # Also include alert-level hosts/IPs cleanly
+    # Include alert-level hosts/IPs cleanly
     p_ip = primary_alert.get("primary_ip")
     if p_ip and p_ip not in src_ips_ordered:
         src_ips_ordered.insert(0, p_ip)
@@ -320,10 +420,17 @@ def build_network_and_host_context(
         involved_hosts_ordered.insert(0, p_host)
     for th in (primary_alert.get("targeted_hosts") or []):
         if th and th not in remote_targets_ordered and th != p_host:
-            remote_targets_ordered.append(th)
+            # Do not promote an auth-only target to lateral remote target unless NETWORK event exists
+            is_auth_only = any(v["host"] == th for v in auth_targets_map.values()) and not any(
+                v["host"] == th for v in net_dests_map.values()
+            )
+            if not is_auth_only:
+                remote_targets_ordered.append(th)
 
     src_ip_infos = [classify_ip_address(ip) for ip in src_ips_ordered]
-    dst_ip_infos = [classify_ip_address(ip) for ip in dst_ips_ordered]
+    # Verified remote destination IPs exclude loopback and authentication-only targets
+    verified_remote_dest_ips = [v["ip_info"] for v in net_dests_map.values() if v.get("ip_info")]
+    dst_ip_infos = [classify_ip_address(ip) for ip in dst_ips_ordered if ip not in loopback_ips]
     involved_host_infos = [classify_host_entity(h, supporting_events) for h in involved_hosts_ordered]
     remote_target_infos = [classify_host_entity(h, supporting_events) for h in remote_targets_ordered]
 
@@ -354,7 +461,14 @@ def build_network_and_host_context(
         "primary_ip_info": primary_ip_info,
         "primary_host_info": primary_host_info,
         "source_ips": src_ip_infos,
-        "dest_ips": dst_ip_infos,
+        "dest_ips": verified_remote_dest_ips or dst_ip_infos,
+        "verified_remote_dest_ips": verified_remote_dest_ips,
+        "all_raw_dest_ips": [classify_ip_address(ip) for ip in dst_ips_ordered],
+        "authentication_targets": list(auth_targets_map.values()),
+        "network_connection_destinations": list(net_dests_map.values()),
+        "process_execution_hosts": list(proc_hosts_map.values()),
+        "loopback_ips": loopback_ips,
+        "unsubstantiated_dest_ips": unsubstantiated_dests,
         "involved_hosts": involved_host_infos,
         "remote_targeted_hosts": remote_target_infos,
         "local_endpoint_hosts": local_dest_hosts_ordered,
@@ -632,6 +746,20 @@ def reconcile_report_counters(
             f"to the active incident."
         )
 
+    inc_cat_counts = {
+        "AUTHENTICATION": sum(1 for e in supporting_events if str(e.get("category") or "").upper() == "AUTHENTICATION"),
+        "NETWORK": sum(1 for e in supporting_events if str(e.get("category") or "").upper() == "NETWORK"),
+        "SYSTEM": sum(1 for e in supporting_events if str(e.get("category") or "").upper() in ("SYSTEM", "PROCESS")),
+    }
+    unique_src_ips = len({str(e.get("source_ip")) for e in supporting_events if e.get("source_ip")})
+    unique_remote_dest_ips = len({
+        str(e.get("dest_ip"))
+        for e in supporting_events
+        if str(e.get("category") or "").upper() == "NETWORK"
+        and e.get("dest_ip")
+        and not classify_ip_address(e.get("dest_ip")).get("is_loopback")
+    })
+
     return {
         "det_threshold": det_threshold,
         "global_total_records": global_total_records,
@@ -643,8 +771,230 @@ def reconcile_report_counters(
         "incident_high_sev_triggers": inc_high_sev,
         "incident_elevated_or_failed": inc_elevated_fail,
         "incident_max_severity_score": inc_max_sev,
+        "incident_category_counts": inc_cat_counts,
+        "unique_source_ips": unique_src_ips,
+        "unique_verified_remote_dest_ips": unique_remote_dest_ips,
         "reconciliation_note": reconciliation_note,
     }
+
+
+# ─── Provenance, MITRE Sufficiency, & Claim Traceability ─────────────────────
+
+def normalize_mitre_sufficiency(mapping: Dict[str, Any]) -> str:
+    """
+    Maps a MITRE technique evaluation into the standardized 5-tier sufficiency scale:
+      SUFFICIENT | PARTIALLY SUFFICIENT | INSUFFICIENT | NOT APPLICABLE | NOT EVALUATED
+    Enforces the rule: if mandatory Data Components are missing, status MUST NOT be SUFFICIENT.
+    """
+    if mapping.get("platform_applicable") is False:
+        return "NOT APPLICABLE"
+    vstat = str(mapping.get("mapping_status") or mapping.get("validation_status") or "").strip()
+    if vstat == "Not Assessed":
+        return "NOT EVALUATED"
+    missing = mapping.get("missing_telemetry") or []
+    available = mapping.get("available_telemetry") or []
+    raw_suff = str(mapping.get("evidence_sufficiency") or "").strip().lower()
+    if raw_suff == "sufficient" and available and not missing and vstat == "Validated":
+        return "SUFFICIENT"
+    if available and (raw_suff in ("partial", "sufficient") or missing):
+        return "PARTIALLY SUFFICIENT"
+    return "INSUFFICIENT"
+
+
+def analyze_raw_vs_normalized_provenance(supporting_events: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+    """
+    Inspects supporting events to distinguish fields directly present in raw telemetry
+    from fields derived via normalization or correlation enrichment (e.g., Windows Event 4688).
+    """
+    rows: List[Dict[str, Any]] = []
+    for ev in supporting_events:
+        eid = str(ev.get("id") or "")
+        raw_log = str(ev.get("raw_log") or "")
+        raw_lower = raw_log.lower()
+        meta = ev.get("metadata") if isinstance(ev.get("metadata"), dict) else {}
+        is_4688 = "eventcode=4688" in raw_lower or "eventid=4688" in raw_lower or str(ev.get("event_type") or "") == "process_execution"
+
+        raw_fields: List[str] = []
+        norm_fields: List[str] = []
+        corr_fields: List[str] = []
+
+        for fname, val in (
+            ("user", ev.get("user")),
+            ("host", ev.get("host")),
+            ("dest_host", ev.get("dest_host")),
+            ("source_ip", ev.get("source_ip")),
+            ("dest_ip", ev.get("dest_ip")),
+            ("port", ev.get("port")),
+        ):
+            if val is None or val == "":
+                continue
+            sval = str(val)
+            if sval in raw_log:
+                raw_fields.append(f"{fname}={sval}")
+            elif fname in ("source_ip", "dest_ip") and is_4688:
+                corr_fields.append(f"{fname}={sval} (correlation/enrichment — absent from raw Event 4688)")
+            else:
+                norm_fields.append(f"{fname}={sval}")
+
+        if is_4688:
+            proc_name = meta.get("process_name") or ""
+            parent_proc = meta.get("parent_process") or ""
+            cmd_match = re.search(r'CommandLine="([^"]+)"', raw_log)
+            cmd_line = cmd_match.group(1) if cmd_match else ""
+            if proc_name or cmd_line:
+                raw_fields.append(f"process={proc_name or 'parsed'} cmd={cmd_line[:60]}")
+            if parent_proc:
+                norm_fields.append(f"parent_process={parent_proc}")
+
+        rows.append({
+            "event_id": eid,
+            "is_windows_4688": is_4688,
+            "raw_telemetry_fields": raw_fields,
+            "normalization_fields": norm_fields,
+            "correlation_enrichment_fields": corr_fields,
+        })
+    return rows
+
+
+def build_evidence_traceability(
+    primary_alert: Dict[str, Any],
+    supporting_events: List[Dict[str, Any]],
+    network_ctx: Dict[str, Any],
+    correlation_info: Dict[str, Any],
+    mitre_items: List[Dict[str, Any]],
+    score_info: Dict[str, Any],
+    provenance_rows: Optional[List[Dict[str, Any]]] = None,
+) -> List[Dict[str, Any]]:
+    """
+    Produces a structured claim-to-evidence traceability register using strict classifications:
+      OBSERVED | CORRELATED | INFERRED | ESTIMATED | UNVERIFIED | NOT_AVAILABLE
+    """
+    claims: List[Dict[str, Any]] = []
+    prov_by_id = {p["event_id"]: p for p in (provenance_rows or [])}
+
+    def _sources_for(ev_subset: List[Dict[str, Any]]) -> str:
+        srcs = sorted({
+            str((e.get("metadata") or {}).get("source_system") or e.get("source_system") or e.get("category") or "syslog")
+            for e in ev_subset
+        })
+        return ", ".join(srcs) or "Telemetry store"
+
+    auth_evs = [e for e in supporting_events if str(e.get("category") or "").upper() == "AUTHENTICATION"]
+    if auth_evs:
+        auth_targets = ", ".join(
+            f"{t.get('host') or 'auth-host'} ({t.get('ip') or 'ip unrecorded'})"
+            for t in (network_ctx.get("authentication_targets") or [])
+        ) or str(primary_alert.get("primary_host") or "Unspecified")
+        claims.append({
+            "claim_id": "CLM-01",
+            "claim_description": f"Authentication activity ({len(auth_evs)} event(s)) targeting {auth_targets} for '{primary_alert.get('primary_user') or 'user'}'.",
+            "classification": "OBSERVED",
+            "supporting_event_ids": [e.get("id") for e in auth_evs if e.get("id")],
+            "supporting_sources": _sources_for(auth_evs),
+            "original_raw_field": "sshd / auth raw_log user, source_ip, action",
+            "normalized_field": f"category=AUTHENTICATION, dest_host/dest_ip={auth_targets}",
+            "validation_status": "VALIDATED",
+            "missing_evidence": "MFA challenge / IdP session token record unavailable" if not any("mfa" in str(e.get("raw_log") or "").lower() for e in auth_evs) else "None",
+            "qualification": "Authentication target only; not counted as a lateral network connection.",
+        })
+
+    sys_evs = [e for e in supporting_events if str(e.get("category") or "").upper() in ("SYSTEM", "PROCESS")]
+    if sys_evs:
+        has_4688_enriched = any(prov_by_id.get(str(e.get("id")), {}).get("correlation_enrichment_fields") for e in sys_evs)
+        claims.append({
+            "claim_id": "CLM-02",
+            "claim_description": f"Endpoint process/privilege execution ({len(sys_evs)} event(s)) on {', '.join(h['host'] for h in (network_ctx.get('process_execution_hosts') or [])) or 'endpoint'}.",
+            "classification": "OBSERVED",
+            "supporting_event_ids": [e.get("id") for e in sys_evs if e.get("id")],
+            "supporting_sources": _sources_for(sys_evs),
+            "original_raw_field": "EventCode=4688 Computer/User/CommandLine or sudo raw_log",
+            "normalized_field": "category=SYSTEM, host, user, metadata.process_name",
+            "validation_status": "VALIDATED",
+            "missing_evidence": "source_ip/dest_ip absent from raw Event 4688 (added by normalization/correlation)" if has_4688_enriched else "None",
+            "qualification": "Loopback 127.0.0.1 excluded from remote network destinations.",
+        })
+
+    net_dests = network_ctx.get("network_connection_destinations") or []
+    net_evs = [e for e in supporting_events if str(e.get("category") or "").upper() == "NETWORK"]
+    if net_evs:
+        dest_summary = ", ".join(f"{d.get('host') or 'host'} ({d.get('ip')})" for d in net_dests) or "No non-loopback network IP"
+        claims.append({
+            "claim_id": "CLM-03",
+            "claim_description": f"Network connection telemetry ({len(net_evs)} event(s)) reaching {dest_summary}.",
+            "classification": "OBSERVED",
+            "supporting_event_ids": [e.get("id") for e in net_evs if e.get("id")],
+            "supporting_sources": _sources_for(net_evs),
+            "original_raw_field": "firewall / sshd raw_log DST/host/port",
+            "normalized_field": f"category=NETWORK, verified_remote_dest_ips={dest_summary}",
+            "validation_status": "VALIDATED" if net_dests else "PARTIAL",
+            "missing_evidence": "Destination IP absent in raw text on host-logged SSH/network row where enriched" if any(not d.get("raw_ip_present") for d in net_dests) else "None",
+            "qualification": "Strictly derived from non-loopback NETWORK category events.",
+        })
+
+    claims.append({
+        "claim_id": "CLM-04",
+        "claim_description": f"Multi-event rule correlation under {primary_alert.get('rule_id') or 'RULE'}: {correlation_info.get('correlation_mode', 'correlated')}.",
+        "classification": "CORRELATED",
+        "supporting_event_ids": [e.get("id") for e in supporting_events if e.get("id")],
+        "supporting_sources": _sources_for(supporting_events),
+        "original_raw_field": "Linked event timestamps, entities, and categories",
+        "normalized_field": f"alert_id={primary_alert.get('id')}, rule_id={primary_alert.get('rule_id')}",
+        "validation_status": "VALIDATED" if supporting_events else "UNVERIFIED",
+        "missing_evidence": "Correlation hypothesis requires human analyst corroboration",
+        "qualification": "Rule correlation is an investigative lead, not proof of compromise.",
+    })
+
+    bd = score_info.get("priority_breakdown") or {}
+    asset_verified = bool(bd.get("asset_verified"))
+    claims.append({
+        "claim_id": "CLM-05",
+        "claim_description": f"Asset importance classification: {score_info.get('asset_classification', 'Unknown')}.",
+        "classification": "OBSERVED" if asset_verified else ("ESTIMATED" if bd.get("asset_classification") == "Estimated from hostname" else "NOT_AVAILABLE"),
+        "supporting_event_ids": [e.get("id") for e in supporting_events[:3] if e.get("id")],
+        "supporting_sources": "CMDB Inventory" if asset_verified else "Hostname heuristic (CMDB unavailable)",
+        "original_raw_field": "host / dest_host identifiers",
+        "normalized_field": f"asset_importance={(bd.get('inputs') or {}).get('asset_importance', 35)}",
+        "validation_status": "VALIDATED" if asset_verified else "PARTIAL",
+        "missing_evidence": "None" if asset_verified else "Verified CMDB / asset inventory record not available",
+        "qualification": "Unverified hostnames are conservatively discounted vs CMDB Tier-0 records.",
+    })
+
+    if not network_ctx.get("vpn_or_nat_verified"):
+        claims.append({
+            "claim_id": "CLM-06",
+            "claim_description": "External attacker / VPN / NAT ingress attribution.",
+            "classification": "NOT_AVAILABLE",
+            "supporting_event_ids": [],
+            "supporting_sources": "None in incident telemetry",
+            "original_raw_field": "Not present",
+            "normalized_field": "vpn_or_nat_verified=False",
+            "validation_status": "UNVERIFIED",
+            "missing_evidence": "Perimeter VPN / NAT / DHCP lease logs not ingested",
+            "qualification": "Private RFC 1918 IPs cannot be attributed externally without perimeter logs.",
+        })
+
+    return claims
+
+
+def compute_context_sha256(context: Dict[str, Any]) -> str:
+    """Computes a deterministic SHA-256 digest of the validated report data snapshot."""
+    snapshot = {
+        "alert_id": (context.get("primary_alert") or {}).get("id"),
+        "event_ids": [e.get("id") for e in (context.get("chronological_events") or [])],
+        "counters": context.get("counters") or {},
+        "score_info": {
+            "severity_score": (context.get("score_info") or {}).get("severity_score"),
+            "confidence_score": (context.get("score_info") or {}).get("confidence_score"),
+            "priority_score": (context.get("score_info") or {}).get("priority_score"),
+        },
+        "mitre_ids": [m.get("id") for m in (context.get("mitre_items") or [])],
+    }
+    return hashlib.sha256(json.dumps(snapshot, sort_keys=True, default=str).encode("utf-8")).hexdigest()
+
+
+def compute_pdf_sha256(pdf_bytes: bytes) -> str:
+    """Calculates the SHA-256 integrity digest over final generated PDF bytes."""
+    return hashlib.sha256(pdf_bytes).hexdigest()
 
 
 # ─── PDF Text Extraction & Automated Integrity Validation ─────────────────────
@@ -809,9 +1159,13 @@ def validate_report_integrity(
         rstat = m.get("rule_validation_status")
         astat = m.get("analytic_validation_status")
         suff = m.get("evidence_sufficiency")
+        std_suff = m.get("sufficiency_status") or normalize_mitre_sufficiency(m)
         if not (rstat and astat and mstat and suff):
             mitre_ok = False
             mitre_issues.append(f"{tid}: missing separated validation dimension")
+        if std_suff == "SUFFICIENT" and m.get("missing_telemetry"):
+            mitre_ok = False
+            mitre_issues.append(f"{tid}: SUFFICIENT forbidden when mandatory Data Components are missing")
         if vstat == "Validated":
             if m.get("deprecated") or m.get("revoked"):
                 mitre_ok = False
@@ -883,7 +1237,10 @@ def validate_report_integrity(
             _add("pdf_binary_valid", True, f"Valid PDF header and readable pages ({len(pdf_bytes):,} bytes).")
             compact_pdf = re.sub(r"\s+", "", extracted)
 
-            missing_in_pdf = [eid for eid in raw_ids if eid and eid not in extracted]
+            missing_in_pdf = [
+                eid for eid in raw_ids
+                if eid and eid not in extracted and re.sub(r"\s+", "", str(eid)) not in compact_pdf
+            ]
             truncated_raw = []
             for ev in raw_evidence_events:
                 raw_msg = str(ev.get("raw_log") or f"Event: {ev.get('event_type')}, User: {ev.get('user')}, Host: {ev.get('host')}")
@@ -927,6 +1284,8 @@ def validate_report_integrity(
         "critical_failures": critical_failures,
         "warnings": warnings,
         "checks": checks,
+        "context_sha256": context.get("context_sha256") or compute_context_sha256(context),
+        "pdf_sha256": compute_pdf_sha256(pdf_bytes) if pdf_bytes is not None else None,
     }
     if strict and critical_failures:
         summary = "; ".join(f"{c['check']} ({c['detail']})" for c in critical_failures)

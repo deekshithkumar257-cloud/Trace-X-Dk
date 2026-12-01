@@ -51,6 +51,7 @@ function computeAlertFrequency(eventCount, firstSeen, lastSeen) {
 export default function IncidentDetailView({
   alerts = [],
   events = [],
+  cachedRules = null,
   selectedIncident,
   onSelectIncident,
   onIncidentLoaded,
@@ -91,16 +92,28 @@ export default function IncidentDetailView({
       setDetailedAlert(null);
       return;
     }
+    const alreadyHydrated = Array.isArray(activeBaseAlert.supporting_events) && Boolean(activeBaseAlert.entity_graph);
+    const hasCachedRules = Array.isArray(cachedRules) && cachedRules.length > 0;
+    if (hasCachedRules) setRules(cachedRules);
+    if (alreadyHydrated && hasCachedRules) {
+      setDetailedAlert(activeBaseAlert);
+      setWorkflowStatus(activeBaseAlert.status || 'New');
+      setAssignedTo(activeBaseAlert.assigned_to || 'Unassigned');
+      const evs = activeBaseAlert.supporting_events || [];
+      if (evs.length > 0) setSelectedTimelineEventId(evs[0].id);
+      return;
+    }
+
     setLoadingDetail(true);
     setWorkflowMessage('');
     Promise.all([
-      apiClient.getAlertById(activeBaseAlert.id).catch(() => null),
-      apiClient.getRules().catch(() => ({ rules: [] })),
+      alreadyHydrated ? Promise.resolve(activeBaseAlert) : apiClient.getAlertById(activeBaseAlert.id).catch(() => null),
+      hasCachedRules ? Promise.resolve({ rules: cachedRules }) : apiClient.getRules().catch(() => ({ rules: [] })),
     ]).then(([alertRes, rulesRes]) => {
       if (!mounted) return;
       const resolved = alertRes || activeBaseAlert;
       setDetailedAlert(resolved);
-      if (onIncidentLoaded) onIncidentLoaded(resolved);
+      if (!alreadyHydrated && onIncidentLoaded) onIncidentLoaded(resolved);
       setWorkflowStatus(resolved.status || 'New');
       setAssignedTo(resolved.assigned_to || 'Unassigned');
       setRules(rulesRes?.rules || []);
@@ -110,7 +123,7 @@ export default function IncidentDetailView({
       if (mounted) setLoadingDetail(false);
     });
     return () => { mounted = false; };
-  }, [activeBaseAlert?.id]);
+  }, [activeBaseAlert?.id, cachedRules]);
 
   const alert = detailedAlert || activeBaseAlert;
 

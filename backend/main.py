@@ -8,6 +8,7 @@ from typing import Optional, List, Dict, Any
 
 from fastapi import FastAPI, UploadFile, File, Form, HTTPException, Query, Response
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.middleware.gzip import GZipMiddleware
 from fastapi.responses import JSONResponse, Response
 import yaml
 
@@ -34,7 +35,7 @@ from exporter import (
     generate_pdf_report, generate_csv_export, _format_timestamp_for_export,
     prepare_pdf_report_context
 )
-from report_validator import ReportIntegrityError, validate_report_integrity
+from report_validator import ReportIntegrityError, compute_pdf_sha256, validate_report_integrity
 from models import (
     CaseCreateRequest, CaseUpdateRequest, CaseNoteCreate, PlaybookSimulateRequest,
     AlertWorkflowUpdateRequest, RuleValidateRequest, RuleToggleRequest, MitreStixImportRequest
@@ -69,7 +70,14 @@ async def lifespan(app: FastAPI):
             logger.info("TRACEX_CLEAN_START enabled — telemetry and case tables cleared on startup.")
         ensure_stix_initialized()
         ensure_rules_initialized()
-        save_sample_datasets()
+        datasets_dir = os.path.join(os.path.dirname(os.path.dirname(__file__)), "datasets")
+        sample_files = (
+            os.path.join(datasets_dir, "sample_attack_lateral_movement.json"),
+            os.path.join(datasets_dir, "sample_attack_lateral_movement.csv"),
+            os.path.join(datasets_dir, "sample_data_exfiltration.json"),
+        )
+        if not all(os.path.exists(p) and os.path.getsize(p) > 0 for p in sample_files):
+            save_sample_datasets()
         logger.info("TraceX SOC backend started — database initialized (0 demo auto-seeding).")
     except Exception as exc:  # pragma: no cover
         logger.error("Startup initialization error: %s", exc, exc_info=True)
@@ -85,6 +93,7 @@ app = FastAPI(
     lifespan=lifespan,
 )
 
+app.add_middleware(GZipMiddleware, minimum_size=1000)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=ALLOWED_ORIGINS,
@@ -754,6 +763,7 @@ def export_general_pdf_report(
             "X-Exported-Records": str(len(events)),
             "X-Total-Database-Records": str(total_db_events),
             "X-Report-Validation": "passed",
+            "X-Report-SHA256": compute_pdf_sha256(pdf_bytes),
         }
     )
 
@@ -803,6 +813,7 @@ def export_pdf_report(
         headers={
             "Content-Disposition": f'attachment; filename="TraceX_Report_{alert_id}.pdf"',
             "X-Report-Validation": "passed",
+            "X-Report-SHA256": compute_pdf_sha256(pdf_bytes),
         }
     )
 

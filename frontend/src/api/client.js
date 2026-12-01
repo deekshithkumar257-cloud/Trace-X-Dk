@@ -1,6 +1,24 @@
 const RAW_API_ORIGIN = (import.meta.env.VITE_API_BASE_URL || '').trim().replace(/\/+$/, '');
 const API_BASE = RAW_API_ORIGIN ? `${RAW_API_ORIGIN}/api` : '/api';
 
+const DEFAULT_TIMEOUT_MS = 25000;
+const HEAVY_TIMEOUT_MS = 45000;
+
+async function fetchWithTimeout(url, options = {}, timeoutMs = DEFAULT_TIMEOUT_MS) {
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeoutMs);
+  try {
+    return await fetch(url, { ...options, signal: controller.signal });
+  } catch (err) {
+    if (err && err.name === 'AbortError') {
+      throw new Error(`Request timed out after ${Math.round(timeoutMs / 1000)}s — backend may still be starting up. Please retry.`);
+    }
+    throw err;
+  } finally {
+    clearTimeout(timer);
+  }
+}
+
 async function parseErrorDetail(res, fallbackMessage) {
   try {
     const text = await res.text();
@@ -18,20 +36,20 @@ async function parseErrorDetail(res, fallbackMessage) {
 
 export const apiClient = {
   async getHealth() {
-    const res = await fetch(`${API_BASE}/health`);
+    const res = await fetchWithTimeout(`${API_BASE}/health`);
     if (!res.ok) throw new Error('Backend health check failed');
     return res.json();
   },
 
   async getReady() {
-    const res = await fetch(`${API_BASE}/ready`);
+    const res = await fetchWithTimeout(`${API_BASE}/ready`);
     const data = await res.json();
     if (!res.ok) throw new Error(data.database || 'Backend readiness check failed');
     return data;
   },
 
   async getStats() {
-    const res = await fetch(`${API_BASE}/stats`);
+    const res = await fetchWithTimeout(`${API_BASE}/stats`);
     if (!res.ok) throw new Error('Failed to fetch SOC stats');
     return res.json();
   },
@@ -43,7 +61,7 @@ export const apiClient = {
     if (search) params.append('search', search);
     params.append('limit', limit);
 
-    const res = await fetch(`${API_BASE}/events?${params.toString()}`);
+    const res = await fetchWithTimeout(`${API_BASE}/events?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch events');
     return res.json();
   },
@@ -54,25 +72,25 @@ export const apiClient = {
     if (severityMin !== undefined && severityMin !== null) params.append('severity_min', severityMin);
     if (search) params.append('search', search);
 
-    const res = await fetch(`${API_BASE}/events/scatter?${params.toString()}`);
+    const res = await fetchWithTimeout(`${API_BASE}/events/scatter?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to fetch scatter points');
     return res.json();
   },
 
   async getEventById(eventId) {
-    const res = await fetch(`${API_BASE}/events/${eventId}`);
+    const res = await fetchWithTimeout(`${API_BASE}/events/${eventId}`);
     if (!res.ok) throw new Error(`Event ${eventId} not found`);
     return res.json();
   },
 
   async getAlerts() {
-    const res = await fetch(`${API_BASE}/alerts`);
+    const res = await fetchWithTimeout(`${API_BASE}/alerts`);
     if (!res.ok) throw new Error('Failed to fetch alerts');
     return res.json();
   },
 
   async getAlertById(alertId) {
-    const res = await fetch(`${API_BASE}/alerts/${alertId}`);
+    const res = await fetchWithTimeout(`${API_BASE}/alerts/${alertId}`);
     if (!res.ok) throw new Error(`Alert ${alertId} not found`);
     return res.json();
   },
@@ -83,10 +101,10 @@ export const apiClient = {
     formData.append('mode', mode);
     formData.append('date_format', 'auto');
     formData.append('time_format', 'auto');
-    const res = await fetch(`${API_BASE}/upload`, {
+    const res = await fetchWithTimeout(`${API_BASE}/upload`, {
       method: 'POST',
       body: formData,
-    });
+    }, HEAVY_TIMEOUT_MS);
     const data = await res.json();
     if (!res.ok) {
       const errDetail = Array.isArray(data.errors) ? data.errors.join('; ') : (data.message || data.detail || 'Upload failed');
@@ -96,18 +114,22 @@ export const apiClient = {
   },
 
   async resetDemo() {
-    const res = await fetch(`${API_BASE}/reset-demo`, { method: 'POST' });
+    const res = await fetchWithTimeout(`${API_BASE}/reset-demo`, { method: 'POST' }, HEAVY_TIMEOUT_MS);
     if (!res.ok) throw new Error(await parseErrorDetail(res, 'Failed to reset demo dataset'));
     return res.json();
   },
 
   async loadSample(scenario = 'canonical') {
-    const res = await fetch(`${API_BASE}/load-sample/${encodeURIComponent(scenario)}`, {
+    const res = await fetchWithTimeout(`${API_BASE}/load-sample/${encodeURIComponent(scenario)}`, {
       method: 'POST',
       headers: { Accept: 'application/json' },
-    });
+    }, HEAVY_TIMEOUT_MS);
     if (!res.ok) throw new Error(await parseErrorDetail(res, `Failed to load ${scenario} scenario`));
     return res.json();
+  },
+
+  async loadDemoData() {
+    return this.loadSample('canonical');
   },
 
   async getCases() {
@@ -253,36 +275,36 @@ export const apiClient = {
   },
 
   async rerunCorrelation() {
-    const res = await fetch(`${API_BASE}/correlate`, { method: 'POST' });
+    const res = await fetchWithTimeout(`${API_BASE}/correlate`, { method: 'POST' }, HEAVY_TIMEOUT_MS);
     if (!res.ok) throw new Error('Failed to run correlation engine');
     return res.json();
   },
 
   async getMitreVersions() {
-    const res = await fetch(`${API_BASE}/mitre/versions`);
+    const res = await fetchWithTimeout(`${API_BASE}/mitre/versions`);
     if (!res.ok) throw new Error('Failed to fetch MITRE versions');
     return res.json();
   },
 
   async activateMitreVersion(version) {
-    const res = await fetch(`${API_BASE}/mitre/versions/${encodeURIComponent(version)}/activate`, { method: 'POST' });
+    const res = await fetchWithTimeout(`${API_BASE}/mitre/versions/${encodeURIComponent(version)}/activate`, { method: 'POST' });
     if (!res.ok) throw new Error('Failed to activate MITRE version');
     return res.json();
   },
 
   async compareMitreVersions(versionA, versionB) {
     const params = new URLSearchParams({ version_a: versionA, version_b: versionB });
-    const res = await fetch(`${API_BASE}/mitre/versions/compare?${params.toString()}`);
+    const res = await fetchWithTimeout(`${API_BASE}/mitre/versions/compare?${params.toString()}`);
     if (!res.ok) throw new Error('Failed to compare MITRE versions');
     return res.json();
   },
 
   async importMitreStix(payload) {
-    const res = await fetch(`${API_BASE}/mitre/import`, {
+    const res = await fetchWithTimeout(`${API_BASE}/mitre/import`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload),
-    });
+    }, HEAVY_TIMEOUT_MS);
     const data = await res.json();
     if (!res.ok) throw new Error(data.detail || 'Failed to import MITRE STIX bundle');
     return data;
@@ -295,7 +317,7 @@ export const apiClient = {
         params.append(k, String(v));
       }
     });
-    const res = await fetch(`${API_BASE}/mitre/coverage?${params.toString()}`);
+    const res = await fetchWithTimeout(`${API_BASE}/mitre/coverage?${params.toString()}`, {}, HEAVY_TIMEOUT_MS);
     if (!res.ok) throw new Error('Failed to fetch MITRE coverage');
     return res.json();
   },

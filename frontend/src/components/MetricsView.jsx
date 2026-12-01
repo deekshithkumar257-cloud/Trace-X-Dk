@@ -27,9 +27,9 @@ function VelocityTooltip({ active, payload, label }) {
   );
 }
 
-export default function MetricsView({ stats, events = [], alerts = [] }) {
-  const [rules, setRules] = useState([]);
-  const [diagnostics, setDiagnostics] = useState(null);
+export default function MetricsView({ stats, events = [], alerts = [], cachedRules = null, cachedDiagnostics = null }) {
+  const [rules, setRules] = useState(Array.isArray(cachedRules) ? cachedRules : []);
+  const [diagnostics, setDiagnostics] = useState(cachedDiagnostics || null);
   const [loading, setLoading] = useState(false);
 
   const loadRuleMetrics = async () => {
@@ -46,8 +46,13 @@ export default function MetricsView({ stats, events = [], alerts = [] }) {
   };
 
   useEffect(() => {
+    if (Array.isArray(cachedRules) && cachedRules.length > 0) {
+      setRules(cachedRules);
+      if (cachedDiagnostics) setDiagnostics(cachedDiagnostics);
+      return;
+    }
     loadRuleMetrics();
-  }, [events.length, alerts.length]);
+  }, [cachedRules, cachedDiagnostics, events.length, alerts.length]);
 
   // Stepped Risk-Zone Bar Chart (1.0 - 10.0) with Reference Threshold Lines at 4.0 and 7.0
   const severityRiskZones = useMemo(() => {

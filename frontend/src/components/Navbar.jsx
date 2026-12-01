@@ -28,10 +28,12 @@ export default function Navbar({
   relatedAlertCount = 0,
   onToggleMobileMenu,
   onOpenUpload,
+  onLoadDemoData,
   onLoadCanonical,
   onClearData,
   onOpenExport,
   loading,
+  isLoadingDemo = false,
   loadingDemo = false,
   hasActiveData,
   eventCount = 0,
@@ -143,17 +145,18 @@ export default function Navbar({
 
         <button
           type="button"
-          onClick={onLoadCanonical}
-          disabled={loading || loadingDemo}
+          data-testid="navbar-load-demo-btn"
+          onClick={() => (onLoadDemoData ? onLoadDemoData('canonical') : onLoadCanonical?.())}
+          disabled={loading || isLoadingDemo || loadingDemo}
           className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md text-xs font-semibold bg-[#FFFFFF] hover:bg-[#F1F3F5] text-[#46515C] border border-[#C7CDD3] transition shadow-subtle disabled:opacity-50 disabled:cursor-not-allowed"
           title="Load canonical attack demonstration scenario"
         >
-          {loadingDemo ? (
+          {(isLoadingDemo || loadingDemo) ? (
             <RefreshCw className="w-3.5 h-3.5 text-[#E51B36] animate-spin" />
           ) : (
             <Zap className="w-3.5 h-3.5 text-[#E51B36]" />
           )}
-          <span className="hidden sm:inline">{loadingDemo ? 'Loading...' : 'Load Demo'}</span>
+          <span className="hidden sm:inline">{(isLoadingDemo || loadingDemo) ? 'Loading Demo...' : 'Load Demo'}</span>
         </button>
 
         {hasActiveData && (

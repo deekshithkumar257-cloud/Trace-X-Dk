@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useCallback } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import Navbar from './components/Navbar';
 import Sidebar from './components/Sidebar';
 import Dashboard from './components/Dashboard';
@@ -67,7 +67,7 @@ function getInitialTabFromUrl() {
 export default function App() {
   const [activeTab, setActiveTabState] = useState(getInitialTabFromUrl);
   const [loading, setLoading] = useState(false);
-  const [loadingDemo, setLoadingDemo] = useState(false);
+  const [isLoadingDemo, setIsLoadingDemo] = useState(false);
   const [error, setError] = useState(null);
   const [statusToast, setStatusToast] = useState(null);
   const [apiHealthy, setApiHealthy] = useState(true);
@@ -77,11 +77,19 @@ export default function App() {
   const [events, setEvents] = useState([]);
   const [alerts, setAlerts] = useState([]);
   const [cases, setCases] = useState([]);
+  const [rules, setRules] = useState([]);
+  const [rulesDiagnostics, setRulesDiagnostics] = useState(null);
   const [rulesCount, setRulesCount] = useState(0);
+  const [mitreCache, setMitreCache] = useState({ key: null, versionsInfo: null, coverage: null });
 
   // Active Modals & Selections
   const [selectedAlert, setSelectedAlert] = useState(null);
   const [activeIncident, setActiveIncident] = useState(null);
+  const demoInFlightRef = useRef(false);
+  const selectedAlertRef = useRef(null);
+  const activeIncidentRef = useRef(null);
+  selectedAlertRef.current = selectedAlert;
+  activeIncidentRef.current = activeIncident;
   const [investigatingAlert, setInvestigatingAlert] = useState(null);
   const [returnAlertContext, setReturnAlertContext] = useState(null);
   const [inspectingEvent, setInspectingEvent] = useState(null);
@@ -111,7 +119,7 @@ export default function App() {
     return () => window.removeEventListener('popstate', onPopState);
   }, []);
 
-  // Fetch all core SOC telemetry
+  // Fetch all core SOC telemetry in parallel (safe against stale closures)
   const refreshAllData = useCallback(async ({ resetSelection = false } = {}) => {
     setLoading(true);
     setError(null);
@@ -129,33 +137,44 @@ export default function App() {
       const fetchedAlerts = alertsRes.alerts || [];
       setAlerts(fetchedAlerts);
       setCases(casesRes.cases || []);
-      setRulesCount(rulesRes?.rules?.length || 0);
+      const fetchedRules = rulesRes?.rules || [];
+      setRules(fetchedRules);
+      setRulesDiagnostics(rulesRes?.diagnostics || null);
+      setRulesCount(fetchedRules.length);
+
+      const curActive = activeIncidentRef.current;
+      const curSelected = selectedAlertRef.current;
 
       if (fetchedAlerts.length === 0) {
         setActiveIncident(null);
         setSelectedAlert(null);
       } else {
-        const matchedIncident = !resetSelection && activeIncident
-          ? fetchedAlerts.find((a) => a.id === activeIncident.id)
+        const matchedIncident = !resetSelection && curActive
+          ? fetchedAlerts.find((a) => a.id === curActive.id)
           : null;
         const targetIncident = matchedIncident || fetchedAlerts[0];
-        try {
-          const hydrated = await apiClient.getAlertById(targetIncident.id);
-          setActiveIncident(hydrated);
-        } catch {
-          setActiveIncident(targetIncident);
-        }
 
-        if (resetSelection) {
+        const matchedSelected = !resetSelection && curSelected
+          ? fetchedAlerts.find((a) => a.id === curSelected.id)
+          : null;
+
+        // Hydrate active incident & selected alert in parallel when needed
+        const [hydratedIncident, hydratedSelected] = await Promise.all([
+          apiClient.getAlertById(targetIncident.id).catch(() => targetIncident),
+          matchedSelected
+            ? (matchedSelected.id === targetIncident.id
+                ? Promise.resolve(null)
+                : apiClient.getAlertById(matchedSelected.id).catch(() => matchedSelected))
+            : Promise.resolve(null),
+        ]);
+
+        setActiveIncident(hydratedIncident);
+        if (resetSelection || !matchedSelected) {
           setSelectedAlert(null);
-        } else if (selectedAlert) {
-          const refreshed = fetchedAlerts.find((a) => a.id === selectedAlert.id);
-          if (refreshed) {
-            const detail = await apiClient.getAlertById(refreshed.id);
-            setSelectedAlert(detail);
-          } else {
-            setSelectedAlert(null);
-          }
+        } else if (matchedSelected.id === targetIncident.id) {
+          setSelectedAlert(hydratedIncident);
+        } else {
+          setSelectedAlert(hydratedSelected);
         }
       }
     } catch (err) {
@@ -165,7 +184,7 @@ export default function App() {
     } finally {
       setLoading(false);
     }
-  }, [selectedAlert, activeIncident]);
+  }, []);
 
   useEffect(() => {
     refreshAllData();
@@ -203,26 +222,37 @@ export default function App() {
     }
   };
 
-  const handleResetDemo = async () => {
-    if (loadingDemo) return;
-    setLoadingDemo(true);
+  const invalidateMitreCache = useCallback(() => {
+    setMitreCache({ key: null, versionsInfo: null, coverage: null });
+  }, []);
+
+  const handleLoadDemoData = useCallback(async (scenario = 'canonical') => {
+    if (demoInFlightRef.current) return;
+    demoInFlightRef.current = true;
+    setIsLoadingDemo(true);
     setLoading(true);
     setError(null);
     setStatusToast(null);
     try {
-      const res = await apiClient.resetDemo();
+      const targetScenario = typeof scenario === 'string' && scenario ? scenario : 'canonical';
+      const res = await apiClient.loadSample(targetScenario);
+      invalidateMitreCache();
       await refreshAllData({ resetSelection: true });
+      setActiveTab('dashboard');
       const evCount = res?.events_count ?? 16;
       const alCount = res?.alerts_count ?? 5;
       setStatusToast(`Demo dataset loaded: ${evCount} telemetry events and ${alCount} correlated alerts ready.`);
     } catch (err) {
       setApiHealthy(false);
-      setError(err.message || 'Failed to reset demo dataset');
+      setError(err.message || 'Failed to load demo scenario. Check FastAPI backend connection.');
     } finally {
+      demoInFlightRef.current = false;
       setLoading(false);
-      setLoadingDemo(false);
+      setIsLoadingDemo(false);
     }
-  };
+  }, [invalidateMitreCache, refreshAllData, setActiveTab]);
+
+  const handleResetDemo = () => handleLoadDemoData('canonical');
 
   const handleClearData = async () => {
     setLoading(true);
@@ -232,6 +262,7 @@ export default function App() {
       await apiClient.clearData();
       setActiveIncident(null);
       setSelectedAlert(null);
+      invalidateMitreCache();
       await refreshAllData({ resetSelection: true });
       setActiveTab('dashboard');
       setStatusToast('Active telemetry cleared. Ready for log ingestion or demo scenario.');
@@ -242,29 +273,7 @@ export default function App() {
     }
   };
 
-  const handleLoadScenario = async (scenario = 'canonical') => {
-    if (loadingDemo) return;
-    setLoadingDemo(true);
-    setLoading(true);
-    setError(null);
-    setStatusToast(null);
-    try {
-      const res = await apiClient.loadSample(scenario);
-      await refreshAllData({ resetSelection: true });
-      setActiveTab('dashboard');
-      const evCount = res?.events_count ?? 16;
-      const alCount = res?.alerts_count ?? 5;
-      setStatusToast(`Demo dataset loaded: ${evCount} telemetry events and ${alCount} correlated alerts ready.`);
-    } catch (err) {
-      setApiHealthy(false);
-      setError(err.message || 'Failed to load demo scenario. Check FastAPI backend connection.');
-    } finally {
-      setLoading(false);
-      setLoadingDemo(false);
-    }
-  };
-
-  const handleLoadCanonical = () => handleLoadScenario('canonical');
+  const handleLoadCanonical = () => handleLoadDemoData('canonical');
 
   const handleCreateCaseFromAlert = async (alert) => {
     try {
@@ -297,12 +306,13 @@ export default function App() {
         relatedAlertCount={currentHeaderIncident?.related_alerts?.length || 0}
         onToggleMobileMenu={() => setMobileMenuOpen((v) => !v)}
         onOpenUpload={() => setIsUploadOpen(true)}
-        onLoadCanonical={handleLoadCanonical}
+        onLoadDemoData={handleLoadDemoData}
+        onLoadCanonical={handleLoadDemoData}
         onResetDemo={handleResetDemo}
         onClearData={handleClearData}
         onOpenExport={() => setIsExportOpen(true)}
         loading={loading}
-        loadingDemo={loadingDemo}
+        isLoadingDemo={isLoadingDemo}
         hasActiveData={(events?.length || 0) > 0}
         eventCount={events?.length || 0}
         apiHealthy={apiHealthy}
@@ -335,13 +345,14 @@ export default function App() {
               cases={cases}
               rulesCount={rulesCount}
               apiHealthy={apiHealthy}
-              loadingDemo={loadingDemo}
+              isLoadingDemo={isLoadingDemo}
               onSelectAlert={handleSelectAlert}
               onOpenIncident={handleOpenIncident}
               onInspectEvent={handleInspectEvent}
               onNavigateTab={setActiveTab}
               onOpenUpload={() => setIsUploadOpen(true)}
-              onLoadScenario={handleLoadScenario}
+              onLoadDemoData={handleLoadDemoData}
+              onLoadScenario={handleLoadDemoData}
             />
           )}
 
@@ -353,7 +364,13 @@ export default function App() {
           )}
 
           {activeTab === 'metrics' && (
-            <MetricsView stats={stats} events={events} alerts={alerts} />
+            <MetricsView
+              stats={stats}
+              events={events}
+              alerts={alerts}
+              cachedRules={rules}
+              cachedDiagnostics={rulesDiagnostics}
+            />
           )}
 
           {activeTab === 'alerts_feed' && (
@@ -398,6 +415,7 @@ export default function App() {
             <IncidentDetailView
               alerts={alerts}
               events={events}
+              cachedRules={rules}
               selectedIncident={activeIncident}
               onSelectIncident={setActiveIncident}
               onIncidentLoaded={(resolved) => setActiveIncident((prev) => (prev?.id === resolved?.id ? resolved : prev))}
@@ -431,13 +449,14 @@ export default function App() {
               alerts={alerts}
               events={events}
               selectedAlert={selectedAlert}
+              preloadedAlert={activeIncident}
               onSelectAlert={handleSelectAlert}
               onInspectEvent={handleInspectEvent}
               onNavigateTab={setActiveTab}
               onOpenExport={() => setIsExportOpen(true)}
               onOpenUpload={() => setIsUploadOpen(true)}
-              onLoadCanonical={handleLoadCanonical}
-              loadingDemo={loadingDemo}
+              onLoadCanonical={handleLoadDemoData}
+              isLoadingDemo={isLoadingDemo}
             />
           )}
 
@@ -454,7 +473,11 @@ export default function App() {
           )}
 
           {activeTab === 'mitre' && (
-            <MitreMatrix alerts={alerts} />
+            <MitreMatrix
+              alerts={alerts}
+              mitreCache={mitreCache}
+              onCacheMitre={setMitreCache}
+            />
           )}
 
           {activeTab === 'cases' && (
@@ -480,7 +503,12 @@ export default function App() {
           )}
 
           {activeTab === 'settings' && (
-            <SettingsView onCorrelationComplete={refreshAllData} />
+            <SettingsView
+              onCorrelationComplete={() => {
+                invalidateMitreCache();
+                return refreshAllData();
+              }}
+            />
           )}
         </main>
       </div>
@@ -509,7 +537,10 @@ export default function App() {
       <LogUploadModal
         isOpen={isUploadOpen}
         onClose={() => setIsUploadOpen(false)}
-        onUploadSuccess={refreshAllData}
+        onUploadSuccess={() => {
+          invalidateMitreCache();
+          return refreshAllData({ resetSelection: true });
+        }}
         hasActiveData={(events?.length || 0) > 0}
       />
 
